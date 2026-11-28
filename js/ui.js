@@ -102,7 +102,8 @@
     setInput(null); $('inp').blur(); scene.fade = -0.03;
     setTimeout(function () {
       var p = P;
-      openModal('<div class="result gameover"><h3>TIME UP</h3><p class="big">⏱ 診察の時間が終わってしまった…</p><p>' + esc(p.name) + 'は「また来ます」と言って、帰っていった。<br>1人の診察は10分まで。聞きたいことをしぼって、もう一度ためしてみよう。</p></div>' + fbButton(), 'もう一度', function () { startSession(p); });
+      openModal('<div class="result gameover"><h3>TIME UP</h3><p class="big">⏱ 診察の時間が終わってしまった…</p><p>' + esc(p.name) + 'は「また来ます」と言って、帰っていった。<br>1人の診察は10分まで。聞きたいことをしぼって、もう一度ためしてみよう。</p></div>' + leaveButtons() + fbButton(), 'もう一度', function () { startSession(p); });
+      hookLeave();
       hookFeedback({ where: '診察', patient: p.name, result: '時間切れ', after: function () { startSession(p); } });
     }, 900);
   }
@@ -114,6 +115,15 @@
     else if (busy) queue.unshift(WARN_LINE);
     else pendingWarn = true;
   }
+  // ゲームオーバー後に、タイトル・予約リストへ戻るボタン
+  function leaveButtons() {
+    return '<p class="fb-row"><button class="btn ghost" id="btn-go-title">🏠 タイトルへ戻る</button><button class="btn ghost" id="btn-go-list">📋 予約リストへ</button></p>';
+  }
+  function hookLeave() {
+    var close = function () { $('modal').classList.remove('open'); modalOnClose = null; clearInterval(typing); typing = null; queue = []; busy = false; setInput(null); };
+    $('btn-go-title').onclick = function () { BGM.sfx('close'); close(); show('scr-title'); };
+    $('btn-go-list').onclick = function () { BGM.sfx('close'); close(); buildList(); show('scr-select'); };
+  }
   function hintUsed() { return !!(G && (G.hints || 0) >= 1); }
   function resetHint() {
     var b = $('btn-hint');
@@ -124,7 +134,7 @@
     var dt = Math.min(1000, ts - (lastTs || ts)); lastTs = ts;
     var typingNow = document.activeElement === $('inp');
     $('s-timer').classList.toggle('paused', !!(timer.on && typingNow));
-    if (timer.on && active('scr-session') && !document.hidden && !typingNow) tickTimer(dt); // 入力中は止める
+    if (timer.on && active('scr-session') && !document.hidden && !typingNow && !(ST && ST.phase === 'done')) tickTimer(dt); // 入力中・結末の場面は止める
     scene.t = ts;
     if (ts > nextBlink) { blinkEnd = ts + 130; nextBlink = ts + 2200 + Math.random() * 2500; }
     scene.blink = ts < blinkEnd;
@@ -744,7 +754,8 @@
     BGM.sfx('fail');
     setInput(null); scene.fade = -0.03; $('inp').blur();
     setTimeout(function () {
-      openModal('<div class="result gameover"><h3>GAME OVER</h3><p class="big">💢 ' + esc(P.name) + 'は怒って帰ってしまった…</p><p>怒りメーターが満タンになってしまった。<br>相手が嫌がる言い方をしていなかったか、思い出してみよう。</p></div>' + fbButton(), 'もう一度', function () { startSession(P); });
+      openModal('<div class="result gameover"><h3>GAME OVER</h3><p class="big">💢 ' + esc(P.name) + 'は怒って帰ってしまった…</p><p>怒りメーターが満タンになってしまった。<br>相手が嫌がる言い方をしていなかったか、思い出してみよう。</p></div>' + leaveButtons() + fbButton(), 'もう一度', function () { startSession(P); });
+      hookLeave();
       var p = P; hookFeedback({ where: '診察', patient: p.name, result: '怒って帰った', after: function () { startSession(p); } });
     }, 900);
   }
