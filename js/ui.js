@@ -95,6 +95,7 @@
   }
   // 時間切れ：会話を止めて、患者は帰ってしまう
   function timeUp() {
+    BGM.sfx('fail');
     timer.on = false; timer.left = 0; renderTimer();
     talkSeq++; clearInterval(typing); typing = null; queue = []; onQueueEnd = null; busy = false;
     setInput(null); $('inp').blur(); scene.fade = -0.03;
@@ -107,6 +108,7 @@
   // 1分前：看護師ミケが声をかける（入力待ちなら今すぐ、会話中なら次のせりふの前、返事待ちならその次の会話の頭に）
   var WARN_LINE = { who: 'nurse', keep: true, mood: 'worry', text: '先生、次の患者様の時間が迫っています。あと1分です！' }, pendingWarn = false;
   function nurseWarn() {
+    BGM.sfx('warn');
     if (waiting && !busy) { var s = waiting; setInput(null); play([WARN_LINE], function () { setInput(s); }); }
     else if (busy) queue.unshift(WARN_LINE);
     else pendingWarn = true;
@@ -157,6 +159,7 @@
     $('modal').classList.add('open');
   }
   $('modal-close').onclick = function () {
+    BGM.sfx('close');
     $('modal').classList.remove('open');
     var f = modalOnClose; modalOnClose = null; if (f) f();
   };
@@ -580,7 +583,7 @@
     for (var i = 0; i < Engine.MAX_TRUST; i++) h += i < ST.trust ? '♥' : '<span class="off">♥</span>';
     el.innerHTML = h;
     el.classList.remove('pulse', 'down'); void el.offsetWidth;
-    if (delta > 0) el.classList.add('pulse'); if (delta < 0) el.classList.add('down');
+    if (delta > 0) { el.classList.add('pulse'); BGM.sfx('trust'); } if (delta < 0) el.classList.add('down');
   }
   function renderAnger(delta) {
     var el = $('s-anger'), a = ST.anger || 0;
@@ -588,7 +591,7 @@
     el.classList.toggle('hot', a > 0);
     el.classList.toggle('danger', a >= Engine.MAX_ANGER - 1 && ST.phase !== 'left');
     el.classList.remove('up'); void el.offsetWidth;
-    if (delta > 0) { el.classList.add('up'); Pixel.fx('angry'); }
+    if (delta > 0) { el.classList.add('up'); Pixel.fx('angry'); BGM.sfx('anger'); }
     if (delta > 0 && a === Engine.MAX_ANGER - 1) toast('💢 ' + P.name + 'は、かなりイライラしている…！');
     else if (delta > 0) toast('💢 ' + P.name + 'は、むっとしたようだ');
     else if (delta < 0) toast('😌 ' + P.name + 'は、少し落ちついたようだ');
@@ -653,7 +656,7 @@
     if ((who === 'p' || who === 'narr') && curLine.text.indexOf('【') >= 0) { pikiin(); noteWords(curLine.text); }
     if (who === 'nurse') nurseMood = curLine.mood || moodOf(curLine.text);
     log.push({ who: who, text: curLine.text, name: curLine.name });
-    if (curLine.episode) toast('✦ エピソード発見！ 結末が変わるかも…');
+    if (curLine.episode) { toast('✦ エピソード発見！ 結末が変わるかも…'); BGM.sfx('episode'); }
     var text = curLine.text, plain = text.replace(/[【】]/g, ''), i = 0, el = $('d-text');
     el.textContent = '';
     scene.talk = who === 'p';
@@ -689,6 +692,7 @@
     var now = Date.now();
     if (now - lastTap < 250) return; // 1回のタップが2回分に数えられるのを防ぐ
     lastTap = now;
+    if (busy || typing) BGM.sfx('tap');
     if (typing) { finishTyping(); return; }
     if (busy) { $('dialog').classList.remove('more'); nextLine(); }
   };
@@ -698,6 +702,7 @@
     var inp = $('inp'), text = inp.value.trim();
     if (!text || busy || !waiting) return;
     inp.value = '';
+    BGM.sfx('send');
     var kind = waiting.type;
     setInput(null);
     speak(text, kind);
@@ -706,6 +711,7 @@
     if (busy || !waiting || hintUsed()) return;
     var s = waiting; setInput(null);
     G.hints = (G.hints || 0) + 1; // スコア用
+    BGM.sfx('hint');
     resetHint();
     play(Story.hint(G).map(function (l) { return l.who === 'nurse' ? Object.assign({ keep: true }, l) : l; }), function () { setInput(s); });
   };
@@ -714,6 +720,7 @@
 
   function leftPatient() {
     timer.on = false;
+    BGM.sfx('fail');
     setInput(null); scene.fade = -0.03; $('inp').blur();
     setTimeout(function () {
       openModal('<div class="result gameover"><h3>GAME OVER</h3><p class="big">💢 ' + esc(P.name) + 'は怒って帰ってしまった…</p><p>怒りメーターが満タンになってしまった。<br>相手が嫌がる言い方をしていなかったか、思い出してみよう。</p></div>' + fbButton(), 'もう一度', function () { startSession(P); });
@@ -757,6 +764,7 @@
   }
   function finish() {
     timer.on = false;
+    setTimeout(function () { BGM.sfx('clear'); }, 900);
     setInput(null); $('inp').blur();
     if (P.id === 'lumie') scene.flower = true;
     scene.expr = 'happy';
@@ -786,6 +794,7 @@
   }
 
   $('btn-karte').onclick = function () {
+    BGM.sfx('open');
     var rows = P.karte.map(function (k) { return '<tr><th>' + esc(k[0]) + '</th><td>' + esc(k[1]) + '</td></tr>'; }).join('');
     var n = ST.clues.length, start = n - newClues;
     var clues = n ? ST.clues.map(function (c, i) { return '<li class="' + (i >= start ? 'new' : '') + '">' + esc(c) + '</li>'; }).join('') : '<li>まだ手がかりはない。話を聞いて集めよう。</li>';
@@ -797,6 +806,7 @@
     newClues = 0; updateBadge();
   };
   $('btn-log').onclick = function () {
+    BGM.sfx('open');
     var h = log.filter(function (l) { return l.who !== 'think'; }).map(function (l) {
       var name = l.who === 'me' ? 'あなた' : l.who === 'p' ? P.name : l.who === 'nurse' ? 'ミケ' : l.who === 'c' ? (l.name || '') : '';
       return '<p class="' + l.who + '">' + (name ? '<b>' + esc(name) + '</b>：' : '') + rich(l.text) + '</p>';

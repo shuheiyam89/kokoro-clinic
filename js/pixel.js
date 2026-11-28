@@ -18,7 +18,7 @@ var Pixel = (function () {
   function ready(i) { if (i && i.complete && i.naturalWidth > 0) { if (!i.lw) { i.lw = i.naturalWidth / S; i.lh = i.naturalHeight / S; } return true; } return false; }
   function smooth(c) { c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; }
   // 先に読みこんでおく
-  ['room', 'room_night', 'space', 'logo'].forEach(load);
+  ['room', 'room_night', 'space'].forEach(load);
   ['heart', 'sparkle', 'anger', 'sweat', 'tear', 'bang'].forEach(function (k) { load('fx_' + k); });
   var BLINK = { normal: 1, sad: 1, surprise: 1 };
   function noBlink(ch, f) { return ch.noBlink === true || !!(ch.noBlink && ch.noBlink[f]); }

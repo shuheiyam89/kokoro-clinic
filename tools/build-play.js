@@ -10,7 +10,7 @@ var ci = args.indexOf('--config');
 var cfgPath = ci >= 0 ? path.resolve(args[ci + 1]) : path.join(root, '..', 'kokoro-clinic-play', 'play.config.json');
 if (ci >= 0) args.splice(ci, 2);
 var out = path.resolve(args[0] || path.join(root, '..', 'kokoro-clinic-play', 'www'));
-var COPY = ['index.html', 'version.txt', 'privacy.html', 'css', 'js', 'img'];
+var COPY = ['index.html', 'version.txt', 'privacy.html', 'css', 'js', 'img', 'audio'];
 
 var cfg = { productId: 'unlock_all_patients', entitlement: 'full_unlock', revenuecatKey: 'REPLACE_ME' };
 if (fs.existsSync(cfgPath)) Object.assign(cfg, JSON.parse(fs.readFileSync(cfgPath, 'utf8')));

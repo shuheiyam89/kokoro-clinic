@@ -180,19 +180,43 @@ var BGM = (function () {
     if (!timer) begin();
   }
   function begin() {
+    loadSe();
     nextTime = ctx.currentTime + 0.03;
     timer = setInterval(tick, 120);
     tick();
   }
 
-  // 効果音「ピキーン」（手がかりを見つけたとき）。BGMのフィルターを通さず、明るく鳴らす
+  // ---------- 効果音（audio/se/*.mp3：Kenney の CC0 素材。audio/README.md） ----------
+  // 名前 → 音量。読みこめていないとき・失敗したときは鳴らさない（ピキーンだけは合成音で代わりに鳴らす）
+  var SE = { tap: 0.25, send: 0.5, open: 0.4, close: 0.35, clue: 0.55, trust: 0.45, anger: 0.5, hint: 0.5, warn: 0.6, episode: 0.6, clear: 0.65, fail: 0.6 };
+  var SE_V = (document.currentScript && (document.currentScript.src.match(/\?v=\w+/) || [''])[0]) || '';
+  var seBuf = {}, seLoading = false, lastSe = {};
+  function loadSe() {
+    if (seLoading || !ctx) return; seLoading = true;
+    Object.keys(SE).forEach(function (k) {
+      fetch('audio/se/' + k + '.mp3' + SE_V).then(function (r) { return r.arrayBuffer(); })
+        .then(function (b) { return new Promise(function (ok, ng) { ctx.decodeAudioData(b, ok, ng); }); })
+        .then(function (buf) { seBuf[k] = buf; }).catch(function () {});
+    });
+  }
   var sfxOut = null;
   function sfx(name) {
     if (muted) return;
     if (!ctx && !init()) return;
     if (ctx.state !== 'running') ctx.resume();
-    if (!sfxOut) { sfxOut = ctx.createGain(); sfxOut.gain.value = 0.32; sfxOut.connect(ctx.destination); }
+    if (!sfxOut) { sfxOut = ctx.createGain(); sfxOut.gain.value = 1; sfxOut.connect(ctx.destination); }
+    loadSe();
+    var key = name === 'pikiin' ? 'clue' : name, now = ctx.currentTime;
+    if (lastSe[key] && now - lastSe[key] < 0.08) return; // 同じ音の重なりすぎを防ぐ
+    lastSe[key] = now;
+    if (seBuf[key]) {
+      var src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = seBuf[key]; g.gain.value = SE[key] || 0.5;
+      src.connect(g); g.connect(sfxOut); src.start(now + 0.005);
+      return;
+    }
     var t = ctx.currentTime + 0.01;
+    var synth = ctx.createGain(); synth.gain.value = 0.32; synth.connect(sfxOut);
     if (name === 'pikiin') {
       // 「ピッ」と上がって「キーン」と伸びる2音
       [[1568, 2093, 0, 0.18, 0.5], [2637, 2637, 0.06, 0.2, 0.9]].forEach(function (v) {
@@ -204,7 +228,7 @@ var BGM = (function () {
           g.gain.setValueAtTime(0.0001, t + v[2]);
           g.gain.linearRampToValueAtTime(v[3], t + v[2] + 0.008);
           g.gain.exponentialRampToValueAtTime(0.0001, t + v[2] + v[4]);
-          o.connect(g); g.connect(sfxOut); o.start(t + v[2]); o.stop(t + v[2] + v[4] + 0.05);
+          o.connect(g); g.connect(synth); o.start(t + v[2]); o.stop(t + v[2] + v[4] + 0.05);
         });
       });
       // きらきら
@@ -212,7 +236,7 @@ var BGM = (function () {
         var o = ctx.createOscillator(), g = ctx.createGain(), s = t + 0.1 + i * 0.05;
         o.type = 'sine'; o.frequency.value = f;
         g.gain.setValueAtTime(0.0001, s); g.gain.linearRampToValueAtTime(0.05, s + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.25);
-        o.connect(g); g.connect(sfxOut); o.start(s); o.stop(s + 0.3);
+        o.connect(g); g.connect(synth); o.start(s); o.stop(s + 0.3);
       });
     }
   }
