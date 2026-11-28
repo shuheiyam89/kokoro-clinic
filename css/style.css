@@ -30,11 +30,11 @@ canvas { display: block; }
 .bar h2 { flex: 1; margin: 0; font-size: 18px; font-weight: normal; text-align: center; }
 .bar .icon { font: inherit; font-size: 20px; background: #cdeadb; color: #2f5a4c; border: 0; border-radius: 8px; width: 38px; height: 38px; }
 .who { flex: 1; line-height: 1.15; }
-.who b { font-weight: 700; font-size: 18px; color: #b8612f; }
-.who small { display: block; font-size: 12px; color: #8a6f5c; }
+.who b { font-weight: 700; font-size: 19px; color: #a4521f; }
+.who small { display: block; font-size: 13px; color: #5e4636; }
 .meters { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
 .mrow { display: flex; align-items: center; gap: 5px; }
-.mrow .lbl { font-size: 11px; color: #8a6f5c; white-space: nowrap; }
+.mrow .lbl { font-size: 13px; color: #5e4636; white-space: nowrap; }
 .anger { display: flex; align-items: center; gap: 4px; }
 .anger .ico { font-size: 13px; filter: grayscale(.6); transition: filter .3s; }
 .anger .gauge { position: relative; width: 82px; height: 9px; background: #f6e7d6; border: 2px solid #dcbc98; border-radius: 3px; overflow: hidden; }
@@ -106,7 +106,7 @@ canvas { display: block; }
 @keyframes bob { 50% { transform: translateY(3px); } }
 
 .tools { display: flex; gap: 6px; padding: 8px 10px 0; }
-.tool { font: inherit; flex: 1; border: 0; border-radius: 12px; padding: 9px 4px; background: #cdeadb; color: #2f5a4c; box-shadow: 0 2px 0 #9fcdb8; font-size: 14px; position: relative; }
+.tool { font: inherit; flex: 1; border: 0; border-radius: 12px; padding: 9px 4px; background: #cdeadb; color: #1f4a3c; box-shadow: 0 2px 0 #9fcdb8; font-size: 15px; font-weight: 700; position: relative; }
 .tool.truth { background: #e2789a; color: #fff; box-shadow: 0 2px 0 #c0577a; flex: 1.4; }
 .tool.truth:disabled { background: #eee2d6; color: #b09f8f; box-shadow: none; }
 .tool.truth.ready { animation: glow 1.6s infinite; }
@@ -115,6 +115,11 @@ canvas { display: block; }
 .tool i.on { display: block; }
 
 .inputbar { display: flex; gap: 6px; padding: 8px 10px 10px; }
+.inputbar { position: relative; }
+/* 残りの文字数（長く書いたときだけ） */
+.inp-count { position: absolute; right: 88px; top: 0; font-size: 12px; color: #8a6a4a; background: #fffdf8; padding: 0 6px; border-radius: 8px; pointer-events: none; }
+.inp-count.low { color: #d0503a; font-weight: 700; }
+.inp-count[hidden] { display: none; }
 .inputbar input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 12px; border-radius: 12px; border: 2px solid #e2c49c; background: #fffdf8; color: #33261f; }
 .inputbar input:focus { outline: none; border-color: #f3b660; }
 .inputbar.diagnose input { border-color: #ff7aa8; background: #fff0f5; }

@@ -460,7 +460,7 @@
   function tutorialHtml() {
     return '<h3>はじめての診察</h3><ol class="tut">' +
       '<li><span class="ti">👆</span><span>会話は<b>タップ</b>で進みます。</span></li>' +
-      '<li><span class="ti">💭</span><span>💭が出たら、聞きたいことを<b>下の入力欄</b>に書いて「送信」。<br>文字を打つのが大変なら、入力欄の上の<b>候補ボタン</b>をタップするだけでもOK。</span></li>' +
+      '<li><span class="ti">💭</span><span>💭が出たら、聞きたいことを<b>下の入力欄</b>に書いて「送信」。<br><b>文字を打たなくても大丈夫。</b>入力欄の上の<b>候補ボタン</b>をタップするだけで、さいごまで遊べます。</span></li>' +
       '<li><span class="ti">❤️</span><span>上の<b>♥信頼度</b>は、やさしい言葉で上がります。<b>💢怒り</b>が満タンになると、患者は帰ってしまいます。</span></li>' +
       '<li><span class="ti">📋</span><span><b>赤い字</b>は大事な手がかり。📋カルテにたまります。気になる持ち物などを聞くと<b>✦エピソード</b>が起き、結末が変わります。</span></li>' +
       '<li><span class="ti">⏱</span><span>1人の診察は<b>10分</b>まで。時間が来ると患者は帰ってしまいます（右上に残り時間。文字を入力している間は止まります）。タイトル画面の「⚙ 設定」で、時間なし・文字の速さ・案内なし（推理モード）を選べます。</span></li>' +
@@ -527,7 +527,7 @@
     var type = s ? s.type : null;
     bar.className = 'inputbar' + (s ? ' wait' : '') + (type === 'truth' ? ' diagnose' : type === 'counsel' ? ' counsel' : '');
     inp.disabled = !s; $('btn-send').disabled = !s; $('btn-hint').disabled = !s || hintUsed();
-    inp.placeholder = !s ? '（会話を聞いています…）' : type === 'truth' ? 'あなたが隠しているのは…' : type === 'counsel' ? 'さいごに声をかける…' : '質問を入力…';
+    inp.placeholder = !s ? '（会話を聞いています…）' : type === 'truth' ? 'あなたが隠しているのは…' : type === 'counsel' ? 'さいごに声をかける…' : (G && G.noGuide ? '質問を入力…' : '質問を入力（↑の候補をタップでもOK）');
     renderChips(s);
     tag.className = 'phase-tag' + (type === 'counsel' ? ' counsel' : '');
     tag.textContent = type === 'truth' ? '🔍 真実をつげる' : type === 'counsel' ? '💗 背中を押す言葉をかけよう' : '';
@@ -709,7 +709,7 @@
     e.preventDefault();
     var inp = $('inp'), text = inp.value.trim();
     if (!text || busy || !waiting) return;
-    inp.value = '';
+    inp.value = ''; updateCount();
     BGM.sfx('send');
     var kind = waiting.type;
     setInput(null);
@@ -723,6 +723,12 @@
     resetHint();
     play(Story.hint(G).map(function (l) { return l.who === 'nurse' ? Object.assign({ keep: true }, l) : l; }), function () { setInput(s); });
   };
+  // 長く書いたときだけ、残りの文字数を出す
+  function updateCount() {
+    var inp = $('inp'), c = $('inp-count'), left = inp.maxLength - inp.value.length;
+    c.hidden = inp.value.length < 100; c.textContent = 'あと' + left + '文字'; c.classList.toggle('low', left <= 15);
+  }
+  $('inp').addEventListener('input', updateCount);
   $('inp').addEventListener('focus', function () { setTimeout(fitHeight, 300); });
   $('inp').addEventListener('blur', function () { setTimeout(fitHeight, 100); });
 
