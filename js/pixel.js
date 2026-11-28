@@ -129,9 +129,12 @@ var Pixel = (function () {
     // オープニング：看護師ミケ（胸から上）を診察室の手前に
     if (st.nurseBust) {
       var nb = load('nurse_' + st.nurseBust);
-      // 絵は胸の下に胴体を描き足してあり、画面の下まで体が続く（頭の位置は上から68、胸までの高さ118）
-      if (ready(nb)) { var k = 118 / 150, nw = nb.lw * k, nh = nb.lh * k, nbob = ((st.t || 0) / 1100 | 0) % 2;
-        c.save(); c.globalAlpha = st.nurseAlpha == null ? 1 : st.nurseAlpha; c.drawImage(nb, 160 - nw / 2, 68 + nbob, nw, nh); c.restore(); }
+      // 腰までのミケ（高さ168）。腰が画面の下にかくれる位置に立たせる
+      if (ready(nb)) { var nh = 168, nw = nb.lw * nh / nb.lh, nbob = ((st.t || 0) / 1100 | 0) % 2;
+        c.save(); c.globalAlpha = st.nurseAlpha == null ? 1 : st.nurseAlpha; // 口元（上から47%）が文字の枠より上に見え、腰は画面の下より下にくるように。枠が高い画面では少し大きくする
+        if (st.boxTop) { nh = Math.max(nh, (H + 8 - st.boxTop) / 0.48); nw = nb.lw * nh / nb.lh; }
+        var ny = H - nh + 4; if (st.boxTop) ny = Math.min(ny, st.boxTop - 4 - nh * 0.52);
+        c.drawImage(nb, 160 - nw / 2, ny + nbob, nw, nh); c.restore(); }
     }
     if (!ch && st.companion) drawCompanion(c, st);
     if (ch && st.visible !== false) {

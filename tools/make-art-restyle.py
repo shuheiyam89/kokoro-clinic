@@ -236,7 +236,17 @@ if __name__ == '__main__':
         sheet('items', 4, 1, 64, 'item', ['bread', 'comm', 'flower', 'drawing'])
         sheet('items2', 3, 2, 64, 'item', ['photo', 'inari', 'misanga', 'letter', 'spanner', 'musicbox'])
         sheet('fx', 3, 2, 30, 'fx', ['heart', 'sparkle', 'anger', 'sweat', 'tear', 'bang'])
-    if want('nurse'):
+    if want('nurse') and os.path.exists(os.path.join(SRC, 'nurse_waist.png')):
+        # 腰までのミケ（2026-11-29 ハトル作。本物の透過PNGなので市松消しは不要）：オープニング用と、会話の顔アイコンの両方をここから作る
+        src = Image.open(os.path.join(SRC, 'nurse_waist.png')).convert('RGBA')
+        for c, lab in zip(cells(src, 3, 1), ['normal', 'happy', 'worry']):
+            k = 190 * S / c.height
+            save(clean(shrink(c, (round(c.width * k), 190 * S))), 'nurse_%s' % lab)
+            side = c.width
+            sq = c.crop((0, 0, side, side))
+            save(clean(shrink(sq, (56 * S, 56 * S))), 'nurse_icon_%s' % lab)
+        print('nurse_waist done')
+    elif want('nurse'):
         for c, lab in zip(cells(remove_checker(load('nurse')), 3, 1), ['normal', 'happy', 'worry']):
             side = min(c.width, c.height)
             sq = c.crop(((c.width - side) // 2, 0, (c.width - side) // 2 + side, side))

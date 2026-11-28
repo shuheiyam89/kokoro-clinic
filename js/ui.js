@@ -153,7 +153,11 @@
         // ミケが話すところから、診察室にミケが出てくる（はじめのせりふでふわっと）
         var firstN = OPENING.map(function (o) { return o.who; }).indexOf('nurse');
         var nOn = firstN >= 0 && opIdx >= firstN;
-        Pixel.render(ctxOp, { sprite: null, t: ts, nurseBust: nOn ? 'happy' : null, nurseAlpha: opIdx > firstN ? 1 : Math.min(1, el / 500) });
+        // 文字の枠の上の端が、絵の中でどの高さにあたるか（画面の大きさで変わる）。ミケの口がかくれないように使う
+        var cr = cvOp.getBoundingClientRect(), sc = Math.max(cr.width / Pixel.W, cr.height / Pixel.H), oy = (cr.height - Pixel.H * sc) / 2;
+        // 枠は文字が出るにつれて高くなるので、いちばん高くなったとき（下の端から168px）を基準にする（ミケが上下に動かないように）
+        var boxTop = ($('op-box').getBoundingClientRect().bottom - 168 - cr.top - oy) / sc;
+        Pixel.render(ctxOp, { sprite: null, t: ts, nurseBust: nOn ? 'happy' : null, nurseAlpha: opIdx > firstN ? 1 : Math.min(1, el / 500), boxTop: boxTop });
       }
       else if (op.scene === 'near') Pixel.renderSpace(ctxOp, ts, Math.min(1.7, 0.75 + el / 3000));
       else Pixel.renderSpace(ctxOp, ts, 0.62 + Math.min(0.12, el / 30000));
