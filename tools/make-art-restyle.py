@@ -209,6 +209,9 @@ if __name__ == '__main__':
             side = min(c.width, c.height)
             sq = c.crop(((c.width - side) // 2, 0, (c.width - side) // 2 + side, side))
             save(clean(shrink(sq, (56 * S, 56 * S))), 'nurse_icon_%s' % lab)
+            # オープニングで診察室に立つミケ（胸から上の絵をそのまま。高さはゲーム座標で 150）
+            k = 150 * S / c.height
+            save(clean(shrink(c, (round(c.width * k), 150 * S))), 'nurse_%s' % lab)
     if want('logo'):
         logo = remove_checker(load('logo'))
         logo = logo.crop(logo.getchannel('A').point(lambda v: 255 if v >= 8 else 0).getbbox())

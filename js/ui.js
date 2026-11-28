@@ -143,12 +143,18 @@
       Pixel.render(ctxScene, scene);
       if (cvNurse.offsetParent) Pixel.nurse(cvNurse.getContext('2d'), ts, nurseMood);
     }
-    var opN = $('cv-op-nurse'); if (opN && opN.offsetParent) Pixel.nurse(opN.getContext('2d'), ts, 'happy'); else if (active('scr-title')) {
+    var opN = $('cv-op-nurse'); if (opN && opN.offsetParent) Pixel.nurse(opN.getContext('2d'), ts, 'happy');
+    if (active('scr-title')) {
       var p = PATIENTS[((ts / 3500) | 0) % PATIENTS.length];
       Pixel.render(ctxTitle, { sprite: p.sprite, expr: 'happy', t: ts, blink: scene.blink, scale: 1 });
     } else if (active('scr-opening')) {
       var op = OPENING[Math.min(opIdx, OPENING.length - 1)], el = ts - opStart;
-      if (op.scene === 'room') Pixel.render(ctxOp, { sprite: null, t: ts });
+      if (op.scene === 'room') {
+        // ミケが話すところから、診察室にミケが出てくる（はじめのせりふでふわっと）
+        var firstN = OPENING.map(function (o) { return o.who; }).indexOf('nurse');
+        var nOn = firstN >= 0 && opIdx >= firstN;
+        Pixel.render(ctxOp, { sprite: null, t: ts, nurseBust: nOn ? 'happy' : null, nurseAlpha: opIdx > firstN ? 1 : Math.min(1, el / 500) });
+      }
       else if (op.scene === 'near') Pixel.renderSpace(ctxOp, ts, Math.min(1.7, 0.75 + el / 3000));
       else Pixel.renderSpace(ctxOp, ts, 0.62 + Math.min(0.12, el / 30000));
     }

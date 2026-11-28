@@ -25,7 +25,7 @@ var Pixel = (function () {
   Object.keys(CHARS).forEach(function (k) {
     FACES.forEach(function (f) { load(CHARS[k].name + '_' + f); if (BLINK[f] && !noBlink(CHARS[k], f)) load(CHARS[k].name + '_' + f + '_blink'); });
   });
-  ['normal', 'happy', 'worry'].forEach(function (f) { load('nurse_icon_' + f); });
+  ['normal', 'happy', 'worry'].forEach(function (f) { load('nurse_icon_' + f); load('nurse_' + f); });
   // 物語に出てくる人たち（となりに登場）と、エピソードの品物、結末の1枚絵
   var COMP = { moti: { x: 214, bottom: 180, faces: ['pout', 'happy', 'weak'] }, thomas: { x: 238, bottom: 224, faces: ['smile', 'shy', 'surprise'] }, rino: { x: 232, bottom: 222, faces: ['happy', 'surprise', 'sad'] },
     mother: { x: 238, bottom: 224, faces: ['smile'] }, pipi: { x: 234, bottom: 224, faces: ['smile'] }, harumo: { x: 238, bottom: 224, faces: ['smile'], alpha: 0.85 } };
@@ -126,6 +126,12 @@ var Pixel = (function () {
     c.fillStyle = '#fbf3e6'; c.fillRect(0, 0, W, H);
     draw(c, night ? 'room_night' : 'room', 0, 0);
     var ch = st.sprite && CHARS[st.sprite];
+    // オープニング：看護師ミケ（胸から上）を診察室の手前に
+    if (st.nurseBust) {
+      var nb = load('nurse_' + st.nurseBust);
+      if (ready(nb)) { var nh = 118, nw = nb.lw * nh / nb.lh, nbob = ((st.t || 0) / 1100 | 0) % 2;
+        c.save(); c.globalAlpha = st.nurseAlpha == null ? 1 : st.nurseAlpha; c.drawImage(nb, 160 - nw / 2, 186 - nh + nbob, nw, nh); c.restore(); } // 胸元は文字の枠のうしろにかくれる
+    }
     if (!ch && st.companion) drawCompanion(c, st);
     if (ch && st.visible !== false) {
       var face = FACES.indexOf(st.expr) >= 0 ? st.expr : 'normal';
