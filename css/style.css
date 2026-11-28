@@ -1,5 +1,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: #f1e2cc; overflow: hidden; }
+/* 言葉の途中で改行しない（文節で折り返す・「ョ」などを行頭にしない） */
+body { line-break: strict; word-break: auto-phrase; overflow-wrap: anywhere; }
 body { font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-weight: 500; color: #4a3428; }
 #app { position: relative; max-width: 480px; margin: 0 auto; height: var(--app-h, 100dvh); background: #fbf3e6 url(../img/paper.webp) center / cover; overflow: hidden; }
 canvas { display: block; }
@@ -71,6 +73,8 @@ canvas { display: block; }
 .timer { position: absolute; right: 8px; top: 8px; font-size: 13px; font-weight: 700; background: rgba(255,248,236,.92); color: #6b4a36; padding: 3px 10px; border-radius: 999px; box-shadow: 0 1px 4px rgba(120,80,40,.2); font-variant-numeric: tabular-nums; }
 .timer.low { color: #fff; background: #e0603a; animation: pulse 1s infinite; }
 .timer.off { display: none; }
+.timer.paused { opacity: .75; }
+.timer.paused::after { content: ' ⏸'; }
 /* 設定 */
 .set-row { margin: 12px 0 4px; }
 .set-row > b { display: block; margin-bottom: 6px; color: #7a4a2a; }
@@ -228,6 +232,7 @@ em.key { font-style: normal; color: #d8322a; font-weight: bold; }
 
 /* 開放画面（課金ゲート。Play版だけ） */
 #patient-list li.locked.paid { opacity: .85; cursor: pointer; }
+.result .fb-row .btn { margin: 4px 2px; }
 #patient-list li.locked.paid .info { opacity: 1; color: #7a4a2a; }
 .result.paywall .pw-points { text-align: left; margin: 8px auto; padding-left: 1.2em; line-height: 1.7; max-width: 320px; }
 .result.paywall #pw-msg { color: #e0413a; font-size: 13px; min-height: 1em; }

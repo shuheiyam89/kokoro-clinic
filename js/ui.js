@@ -119,7 +119,9 @@
   }
   function loop(ts) {
     var dt = Math.min(1000, ts - (lastTs || ts)); lastTs = ts;
-    if (timer.on && active('scr-session') && !document.hidden) tickTimer(dt);
+    var typingNow = document.activeElement === $('inp');
+    $('s-timer').classList.toggle('paused', !!(timer.on && typingNow));
+    if (timer.on && active('scr-session') && !document.hidden && !typingNow) tickTimer(dt); // 入力中は止める
     scene.t = ts;
     if (ts > nextBlink) { blinkEnd = ts + 130; nextBlink = ts + 2200 + Math.random() * 2500; }
     scene.blink = ts < blinkEnd;
@@ -450,7 +452,7 @@
       '<li><span class="ti">💭</span><span>💭が出たら、聞きたいことを<b>下の入力欄</b>に書いて「送信」。<br>文字を打つのが大変なら、入力欄の上の<b>候補ボタン</b>をタップするだけでもOK。</span></li>' +
       '<li><span class="ti">❤️</span><span>上の<b>♥信頼度</b>は、やさしい言葉で上がります。<b>💢怒り</b>が満タンになると、患者は帰ってしまいます。</span></li>' +
       '<li><span class="ti">📋</span><span><b>赤い字</b>は大事な手がかり。📋カルテにたまります。気になる持ち物などを聞くと<b>✦エピソード</b>が起き、結末が変わります。</span></li>' +
-      '<li><span class="ti">⏱</span><span>1人の診察は<b>10分</b>まで。時間が来ると患者は帰ってしまいます（右上に残り時間）。タイトル画面の「⚙ 設定」で、時間なし・文字の速さ・案内なし（推理モード）を選べます。</span></li>' +
+      '<li><span class="ti">⏱</span><span>1人の診察は<b>10分</b>まで。時間が来ると患者は帰ってしまいます（右上に残り時間。文字を入力している間は止まります）。タイトル画面の「⚙ 設定」で、時間なし・文字の速さ・案内なし（推理モード）を選べます。</span></li>' +
       '<li><span class="ti">💡</span><span>困ったら<b>💡ヒント</b>。使えるのは<b>1回だけ</b>です。</span></li></ol>' +
       '<p class="tut-note">字が小さいときは、タイトル画面の「🔠 文字」で大きくできます。</p>';
   }
@@ -766,7 +768,7 @@
       var next = idx + 1 < PATIENTS.length ? (gate ? '<p>次の患者さんから予約を開放できます！</p>' : '<p>あたらしい予約が入りました！</p>') : '<p>本日の予約はすべて終わりました。おつかれさまでした！</p>';
       openModal('<div class="result"><h3>カウンセリング成功！</h3>' + resultArt() + '<p class="big">' + esc(P.name) + 'の悩みが晴れた</p>' +
         routeHtml() + scoreHtml + '<p>集めた手がかり：' + ST.clues.length + ' / ' + total + '</p>' + next + '</div>' +
-        '<p class="fb-row"><button class="btn" id="btn-share">📣 シェアする</button></p>' + fbButton(),
+        '<p class="fb-row"><button class="btn" id="btn-retry">🔁 もう一度診察する</button> <button class="btn" id="btn-share">📣 シェアする</button></p>' + fbButton(),
         '予約リストへ', function () {
           buildList(); show('scr-select');
           if (gate) setTimeout(function () { openPaywall(function () { buildList(); }); }, 300); // 2人目をクリアしたら開放画面
@@ -774,6 +776,8 @@
       var rt = Engine.route(P, ST);
       hookFeedback({ where: '診察', patient: P.name, result: 'クリア ' + rt.key + '「' + rt.name + '」 ' + sc.total + '点', after: function () { buildList(); show('scr-select'); } });
       $('btn-share').onclick = function () { shareResult(pp, sc, function () { buildList(); show('scr-select'); }); };
+      // 見のがしたエピソードを取りに、同じ患者さんをもう一度（記録とクリアはそのまま残る）
+      $('btn-retry').onclick = function () { $('modal').classList.remove('open'); modalOnClose = null; startSession(pp); };
     }, 1000);
   }
 
