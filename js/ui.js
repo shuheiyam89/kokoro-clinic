@@ -154,10 +154,18 @@
   var modalOnClose = null;
   function openModal(html, closeLabel, onClose) {
     $('modal-body').innerHTML = html;
+    setTimeout(updateScrollHint, 30); setTimeout(updateScrollHint, 400);
     $('modal-close').textContent = closeLabel || 'とじる';
     modalOnClose = onClose || null;
     $('modal').classList.add('open');
   }
+  // 中身が下に続くときは「▼ 下にもあります」を出し、下まで見たら消す
+  function updateScrollHint() {
+    var b = $('modal-body'), h = $('scroll-hint');
+    var more = b.scrollHeight - b.clientHeight - b.scrollTop > 8;
+    b.classList.toggle('more', more); if (h) h.hidden = !more;
+  }
+  $('modal-body').addEventListener('scroll', updateScrollHint);
   $('modal-close').onclick = function () {
     BGM.sfx('close');
     $('modal').classList.remove('open');
@@ -550,21 +558,21 @@
     var send = function (t, mark) { return function () { mark(); var k = waiting.type; setInput(null); speak(t, k); }; };
     if (s.type === 'ask') {
       if (s.example && (P.difficulty || 1) <= 1) box.appendChild(chip(s.example, 'rec', send(s.example, function () {})));
-      freshWords().slice(0, 2).forEach(function (w) {
+      freshWords().slice(0, 1).forEach(function (w) {
         var t = '「' + w + '」について、もう少し教えてください。';
         box.appendChild(chip('「' + w + '」って？', 'word', send(t, function () { G.usedWords[w] = true; })));
       });
-      ASK_CHIPS.filter(function (c) { return !G.usedChips[c]; }).slice(0, 3).forEach(function (c) {
+      ASK_CHIPS.filter(function (c) { return !G.usedChips[c]; }).slice(0, 2).forEach(function (c) {
         box.appendChild(chip(c, '', send(c, function () { G.usedChips[c] = true; })));
       });
     } else {
-      var words = (G.words || []).slice(-4).reverse();
+      var words = (G.words || []).slice(-3).reverse();
       words.forEach(function (w) {
         box.appendChild(chip('＋' + w, 'word', function () {
           var inp = $('inp'); inp.value = (inp.value ? inp.value + '、' : '') + w; inp.scrollLeft = inp.scrollWidth;
         }));
       });
-      if (s.type === 'counsel' && !G.noGuide) COUNSEL_CHIPS.forEach(function (c) { box.appendChild(chip(c, '', send(c, function () {}))); });
+      if (s.type === 'counsel' && !G.noGuide) COUNSEL_CHIPS.slice(0, 2).forEach(function (c) { box.appendChild(chip(c, '', send(c, function () {}))); });
     }
     box.scrollLeft = 0;
   }
