@@ -129,8 +129,9 @@ var Pixel = (function () {
     // オープニング：看護師ミケ（胸から上）を診察室の手前に
     if (st.nurseBust) {
       var nb = load('nurse_' + st.nurseBust);
-      if (ready(nb)) { var nh = 118, nw = nb.lw * nh / nb.lh, nbob = ((st.t || 0) / 1100 | 0) % 2;
-        c.save(); c.globalAlpha = st.nurseAlpha == null ? 1 : st.nurseAlpha; c.drawImage(nb, 160 - nw / 2, 186 - nh + nbob, nw, nh); c.restore(); } // 胸元は文字の枠のうしろにかくれる
+      // 絵は胸の下に胴体を描き足してあり、画面の下まで体が続く（頭の位置は上から68、胸までの高さ118）
+      if (ready(nb)) { var k = 118 / 150, nw = nb.lw * k, nh = nb.lh * k, nbob = ((st.t || 0) / 1100 | 0) % 2;
+        c.save(); c.globalAlpha = st.nurseAlpha == null ? 1 : st.nurseAlpha; c.drawImage(nb, 160 - nw / 2, 68 + nbob, nw, nh); c.restore(); }
     }
     if (!ch && st.companion) drawCompanion(c, st);
     if (ch && st.visible !== false) {

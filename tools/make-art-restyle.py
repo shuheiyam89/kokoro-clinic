@@ -170,6 +170,38 @@ def blink(name, base):
         print('  blink', name, face, 'src', src, 'shift', dx, dy, 'eyes', (xs.min(), ys.min(), xs.max(), ys.max()), 'size', b.size)
 
 
+def extend_body(im, cut=45, ext=260):
+    """胸から下で切れている絵の下に、同じスクラブの胴体を描き足す（画面の下まで体が続くように）"""
+    a = np.asarray(im).astype(float)
+    h, w = a.shape[:2]
+    y0 = h - cut                                  # 手前でせまくなる所より上で切る
+    row = a[y0]
+    solid = row[:, 3] > 200
+    green = solid & (row[:, 1] > row[:, 0]) & (row[:, 1] > row[:, 2] - 5)
+    shirt = np.median(row[green][:, :3], axis=0) if green.any() else np.array([190, 220, 200])
+    xs = np.nonzero(solid)[0]
+    x0, x1 = xs.min(), xs.max()
+    out = np.zeros((y0 + ext, w, 4))
+    out[:y0] = a[:y0]
+    for y in range(ext):
+        t = y / ext
+        l = max(0, int(x0 - t * 10)); r = min(w - 1, int(x1 + t * 10))   # 少しずつ広がる
+        for x in range(l, r + 1):
+            u = (x - (l + r) / 2) / max(1, (r - l) / 2)                    # 横の位置（-1〜1）
+            col = shirt * (1.03 - 0.07 * u * u)                             # まん中を少し明るく（立体感）
+            edge = min(x - l, r - x) / 12.0                                # ふちはやわらかく
+            shade = 1 - 0.10 * t - 0.06 * max(0, 1 - edge)                 # 下ほど・ふちほど少し暗く
+            out[y0 + y, x, :3] = np.clip(col * shade, 0, 255)
+            out[y0 + y, x, 3] = 255 * min(1, edge + 0.2)
+    for k in range(1, 13):                                             # 切れ目を目立たなくする
+        y = y0 - 13 + k; m = k / 13.0
+        for x in range(x0, x1 + 1):
+            if out[y, x, 3] > 0:
+                u = (x - (x0 + x1) / 2) / max(1, (x1 - x0) / 2)
+                out[y, x, :3] = out[y, x, :3] * (1 - m) + shirt * (1.03 - 0.07 * u * u) * m
+    return Image.fromarray(out.astype(np.uint8), 'RGBA')
+
+
 def bg(name):
     im = load(name)
     w, h = im.size
@@ -211,7 +243,8 @@ if __name__ == '__main__':
             save(clean(shrink(sq, (56 * S, 56 * S))), 'nurse_icon_%s' % lab)
             # オープニングで診察室に立つミケ（胸から上の絵をそのまま。高さはゲーム座標で 150）
             k = 150 * S / c.height
-            save(clean(shrink(c, (round(c.width * k), 150 * S))), 'nurse_%s' % lab)
+            bust = clean(shrink(c, (round(c.width * k), 150 * S)))
+            save(extend_body(bust), 'nurse_%s' % lab)
     if want('logo'):
         logo = remove_checker(load('logo'))
         logo = logo.crop(logo.getchannel('A').point(lambda v: 255 if v >= 8 else 0).getbbox())
