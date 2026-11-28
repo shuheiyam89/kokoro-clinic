@@ -410,12 +410,14 @@
   function openPaywall(after) {
     var rest = PATIENTS.length - Paywall.free;
     openModal('<div class="result paywall"><h3>🔓 続きの患者さんを開放</h3>' +
-      '<p>ここまで遊んでくれてありがとうございます！<br>' + (Paywall.free + 1) + '人目〜' + PATIENTS.length + '人目の患者さん（' + rest + '人）の悩みを聞くには、開放が必要です。</p>' +
+      '<div class="res-art"><img src="img/group.webp?v=' + (window.V || '') + '" alt="診療所のみんな"></div>' +
+      '<p class="warm">' + PATIENTS.slice(Paywall.free).map(function (q) { return esc(q.name); }).join('、') + '…… <b>あと' + rest + '人の患者さんが、先生を待っています。</b></p>' +
       '<p class="big">' + Paywall.price + '（税込）・買い切り</p>' +
-      '<ul class="pw-points"><li>一度買えば、残りの患者さん' + rest + '人が全員開きます</li><li>追加の支払い・広告・月額料金はありません</li><li>機種変更のときは「購入を復元」で戻せます</li></ul>' +
       '<p class="fb-row"><button class="btn" id="pw-buy">' + Paywall.price + 'で開放する</button></p>' +
-      '<p class="fb-row"><button class="btn ghost" id="pw-restore">購入を復元</button></p>' +
-      '<p id="pw-msg" class="small"></p></div>', 'あとで', after);
+      '<p id="pw-msg" class="small"></p>' +
+      '<ul class="pw-points"><li>一度買えば、残りの患者さん' + rest + '人が全員開きます</li><li>追加の支払い・広告・月額料金はありません</li><li>機種変更のときは「購入を復元」で戻せます</li></ul>' +
+      '<p>ここまで遊んでくれてありがとうございます！<br>' + (Paywall.free + 1) + '人目〜' + PATIENTS.length + '人目の患者さん（' + rest + '人）の悩みを聞くには、開放が必要です。</p>' +
+      '<p class="fb-row"><button class="btn ghost" id="pw-restore">購入を復元</button></p></div>', 'あとで', after);
     function done(ok, failMsg) {
       if (ok) {
         $('modal-body').innerHTML = '<div class="result"><h3>開放しました！</h3><p>' + (Paywall.free + 1) + '人目からの患者さんが、予約リストに入りました。</p></div>';
