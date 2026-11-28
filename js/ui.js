@@ -761,6 +761,13 @@
       return '<div class="res-art"><img src="' + c.toDataURL('image/jpeg', 0.85) + '" alt=""></div>';
     } catch (e) { return ''; }
   }
+  // 結果画面のはじめに出す、温かいひとこと（点数のかわりに）
+  function warmWords() {
+    var r = Engine.route(P, ST), n = P.name;
+    var a = ST.trust >= 5 ? n + 'の心に、まっすぐ寄り添えました。' : ST.trust >= 3 ? n + 'の気持ちに、やさしく寄り添えました。' : n + 'の話に、さいごまで耳をかたむけました。';
+    var b = r.found >= r.total && r.total ? 'たくさんの思い出を聞かせてもらえましたね。' : r.found ? '大切な思い出も、ひとつ聞かせてもらえました。' : 'また話したくなったら、いつでもここへ。';
+    return a + b;
+  }
   function routeHtml() {
     var r = Engine.route(P, ST), stars = r.key === 'best' ? '★★★' : r.key === 'good' ? '★★☆' : '★☆☆';
     var more = r.found < r.total ? '<br><small>ちがう質問をすると、べつの結末が見られるかも…</small>' : '<br><small>すべてのエピソードを見つけた！</small>';
@@ -781,14 +788,14 @@
     save.stars[P.id] = Math.max(save.stars[P.id] || 0, rk); store();
     var total = P.topics.filter(function (t) { return t.clue; }).length;
     var sc = scoreOf(P, ST, G), isBest = record(P, sc), pp = P;
-    var scoreHtml = '<div class="score"><span class="rank r' + sc.rank + '">' + sc.rank + '</span><b>' + sc.total + '</b> 点' + (isBest ? ' <em>自己ベスト！</em>' : '') +
-      '<table>' + sc.parts.map(function (x) { return '<tr><td>' + esc(x[0]) + '</td><td>' + (x[1] >= 0 ? '+' : '') + x[1] + '</td></tr>'; }).join('') + '</table></div>';
+    var scoreHtml = '<details class="score-wrap"><summary>📊 スコアを見る' + (isBest ? '（自己ベスト！）' : '') + '</summary><div class="score"><span class="rank r' + sc.rank + '">' + sc.rank + '</span><b>' + sc.total + '</b> 点' + (isBest ? ' <em>自己ベスト！</em>' : '') +
+      '<table>' + sc.parts.map(function (x) { return '<tr><td>' + esc(x[0]) + '</td><td>' + (x[1] >= 0 ? '+' : '') + x[1] + '</td></tr>'; }).join('') + '</table><p class="score-clues">集めた手がかり：' + ST.clues.length + ' / ' + total + '</p></div></details>';
     setTimeout(function () {
       var idx = PATIENTS.indexOf(P), gate = idx + 1 < PATIENTS.length && Paywall.locked(idx + 1);
       var next = idx + 1 < PATIENTS.length ? (gate ? '<p>次の患者さんから予約を開放できます！</p>' : '<p>あたらしい予約が入りました！</p>') : '<p>本日の予約はすべて終わりました。おつかれさまでした！</p>';
-      openModal('<div class="result"><h3>カウンセリング成功！</h3>' + resultArt() + '<p class="big">' + esc(P.name) + 'の悩みが晴れた</p>' +
+      openModal('<div class="result"><h3>カウンセリング成功！</h3>' + resultArt() + '<p class="big">' + esc(P.name) + 'の悩みが晴れた</p>' + '<p class="warm">' + esc(warmWords()) + '</p>' +
         '<p class="fb-row"><button class="btn" id="btn-retry">🔁 もう一度診察する</button> <button class="btn" id="btn-share">📣 シェアする</button></p>' + routeHtml() +
-        scoreHtml + '<p>集めた手がかり：' + ST.clues.length + ' / ' + total + '</p>' + next + '</div>' + fbButton(),
+        scoreHtml + next + '</div>' + fbButton(),
         '予約リストへ', function () {
           buildList(); show('scr-select');
           if (gate) setTimeout(function () { openPaywall(function () { buildList(); }); }, 300); // 2人目をクリアしたら開放画面

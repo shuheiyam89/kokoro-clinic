@@ -212,6 +212,11 @@ em.key { font-style: normal; color: #d8322a; font-weight: bold; }
 /* メーターはタップで説明 */
 .meters { cursor: pointer; }
 /* スコア */
+.warm { margin: 2px auto 8px; color: #7a4a2a; font-size: 15px; line-height: 1.7; max-width: 320px; }
+.score-wrap { margin: 8px auto; max-width: 320px; }
+.score-wrap summary { cursor: pointer; color: #9a7a5a; font-size: 14px; list-style: none; padding: 6px; border-radius: 10px; background: #fff6e3; }
+.score-wrap summary::-webkit-details-marker { display: none; }
+.score-clues { margin: 6px 0 0; font-size: 13px; }
 .score { margin: 8px auto; padding: 8px 10px; background: #fff1d6; border-radius: 10px; color: #7a4a2a; max-width: 320px; }
 .score b { font-size: 28px; color: #c94f7c; }
 .score em { font-style: normal; color: #e0413a; font-size: 13px; }

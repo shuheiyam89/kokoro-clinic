@@ -62,7 +62,7 @@ var Story = (function () {
     return null;
   }
   // 同じせりふのくり返しをさける（聞き方がずれたときに、同じ返事が何度も出ないように）
-  var DEFLECT = ['えっと…うまく言えないんですけど…。', 'う、うーん…。（言葉をさがしているようだ）', 'それは…その…。（目をそらした）', '……。（少し考えこんでいる）'];
+  var DEFLECT = ['（小さくうなずいた）', '…はい。（少し表情がやわらいだ）', 'えっと…。（言葉をさがしながら、こちらを見ている）', '……ありがとうございます。'];
   function noRepeat(g, lines) {
     g.said = g.said || {}; g.deflect = g.deflect || 0;
     return lines.map(function (l) {
@@ -114,6 +114,19 @@ var Story = (function () {
   // 外したとき。プルルは2回目でヒント、3回目で助手が代わりに聞く。リュミエ以降は何も教えない
   function miss(g, s, out) {
     g.miss++;
+    if (g.noGuide && s.type === 'ask' && g.miss >= 3) {
+      var tp = g.p.topics.filter(function (t) { return s.expect.indexOf(t.id) >= 0 && !g.st.seen[t.id]; })[0];
+      if (tp) {
+        g.st.seen[tp.id] = true;
+        if (tp.clue && g.st.clues.indexOf(tp.clue) < 0) g.st.clues.push(tp.clue);
+        out.push(L('narr', '（あなたの言葉に、' + g.p.name + 'は少し肩の力をぬいた）'));
+        (tp.reply || []).forEach(function (t, i) { out.push(L('p', (i ? '' : '…実は、') + t, tp.face)); });
+        out = out.concat(episodes(g));
+        if (seenAll(g, s)) { g.idx++; return { lines: out, ev: { clue: tp.clue || null }, ok: true, opened: true }; }
+        g.miss = 0;
+        return { lines: out, ev: { clue: tp.clue || null } };
+      }
+    }
     if (!autoHint(g)) {
       if (g.miss === 3 && !g.toldButton) { g.toldButton = true; out.push(L('nurse', '先生、困ったら💡ヒントを押してくださいね。')); }
       out.push(think(g, s));
