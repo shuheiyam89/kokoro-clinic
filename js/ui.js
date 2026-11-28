@@ -520,6 +520,10 @@
     renderChips(s);
     tag.className = 'phase-tag' + (type === 'counsel' ? ' counsel' : '');
     tag.textContent = type === 'truth' ? '🔍 真実をつげる' : type === 'counsel' ? '💗 背中を押す言葉をかけよう' : '';
+    if (type === 'ask' && G && G.noGuide && ST.clues.length >= 3) {
+      tag.textContent = '🔍 隠していることを言いあてられそう';
+      if (!G.cueShown) { G.cueShown = true; toast('🔍 手がかりがそろってきた。思いあたったら、隠していることをそのまま言ってみよう'); }
+    }
   }
 
   // ---------- 候補ボタン（文字を打たなくても遊べるように） ----------
@@ -767,8 +771,8 @@
       var idx = PATIENTS.indexOf(P), gate = idx + 1 < PATIENTS.length && Paywall.locked(idx + 1);
       var next = idx + 1 < PATIENTS.length ? (gate ? '<p>次の患者さんから予約を開放できます！</p>' : '<p>あたらしい予約が入りました！</p>') : '<p>本日の予約はすべて終わりました。おつかれさまでした！</p>';
       openModal('<div class="result"><h3>カウンセリング成功！</h3>' + resultArt() + '<p class="big">' + esc(P.name) + 'の悩みが晴れた</p>' +
-        routeHtml() + scoreHtml + '<p>集めた手がかり：' + ST.clues.length + ' / ' + total + '</p>' + next + '</div>' +
-        '<p class="fb-row"><button class="btn" id="btn-retry">🔁 もう一度診察する</button> <button class="btn" id="btn-share">📣 シェアする</button></p>' + fbButton(),
+        '<p class="fb-row"><button class="btn" id="btn-retry">🔁 もう一度診察する</button> <button class="btn" id="btn-share">📣 シェアする</button></p>' + routeHtml() +
+        scoreHtml + '<p>集めた手がかり：' + ST.clues.length + ' / ' + total + '</p>' + next + '</div>' + fbButton(),
         '予約リストへ', function () {
           buildList(); show('scr-select');
           if (gate) setTimeout(function () { openPaywall(function () { buildList(); }); }, 300); // 2人目をクリアしたら開放画面

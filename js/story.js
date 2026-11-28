@@ -52,6 +52,26 @@ var Story = (function () {
     return { lines: out, waiting: null, done: true };
   }
 
+  // 推理モード：決まった順番どおりに聞いていなくても、隠していることを言いあてたら「真実」の場面へ進める
+  function jumpToTruth(g, text) {
+    var s = current(g);
+    if (!g.noGuide || !s || s.type !== 'ask' || !keyMatch(text, g.p.truth.groups)) return null;
+    for (var i = g.idx + 1; i < g.flow.length; i++) {
+      if (g.flow[i].type === 'truth') { g.idx = i; g.recapped = true; return g.flow[i]; }
+    }
+    return null;
+  }
+  // 同じせりふのくり返しをさける（聞き方がずれたときに、同じ返事が何度も出ないように）
+  var DEFLECT = ['えっと…うまく言えないんですけど…。', 'う、うーん…。（言葉をさがしているようだ）', 'それは…その…。（目をそらした）', '……。（少し考えこんでいる）'];
+  function noRepeat(g, lines) {
+    g.said = g.said || {}; g.deflect = g.deflect || 0;
+    return lines.map(function (l) {
+      if (l.who !== 'p') return l;
+      var k = String(l.text).replace(/[【】\s]/g, '');
+      if (g.said[k]) return L('p', DEFLECT[g.deflect++ % DEFLECT.length], l.face);
+      g.said[k] = true; return l;
+    });
+  }
   function exec(g, s, text) {
     if (s.type === 'ask') {
       var r = Engine.ask(g.p, g.st, text, { noHint: true, quiet: !autoHint(g) });
@@ -64,9 +84,9 @@ var Story = (function () {
 
   // プレイヤーの入力
   function answer(g, text) {
-    var s = current(g);
+    var s = jumpToTruth(g, text) || current(g);
     if (!s) return { lines: [], ev: {} };
-    var r = exec(g, s, text), out = r.lines.slice(), ep = episodes(g);
+    var r = exec(g, s, text), out = noRepeat(g, r.lines.slice()), ep = episodes(g);
     out = out.concat(ep);
     if (r.ok) { g.idx++; return { lines: out, ev: r.ev, ok: true }; }
     if (g.st.phase === 'left') return { lines: out, ev: r.ev };
@@ -178,6 +198,7 @@ var Story = (function () {
     });
     // 新しい手がかりを話していないのに赤字（【】）になっていたら、ただの言葉にもどす
     (res.lines || []).forEach(function (l) { out.push(L('p', fresh ? l.text : String(l.text).replace(/[【】]/g, ''), l.face)); });
+    out = noRepeat(g, out);
     // 怒りメーター（古いサーバーで anger_change がないときは、信頼の下がり方から決める）
     var da = typeof res.anger_change === 'number' ? res.anger_change : Math.max(0, -(res.trust_change || 0));
     out = out.concat(Engine.changeAnger(g.p, st, da));
@@ -185,6 +206,7 @@ var Story = (function () {
     var ep = episodes(g); out = out.concat(ep);
     if (isSay) { g.idx++; return { lines: out, ev: ev, ok: true }; }
     var ok = false;
+    var jumped = !isSay && jumpToTruth(g, text); if (jumped) s = jumped;
     if (s.type === 'ask') ok = seenAll(g, s);
     else if (s.type === 'truth') {
       if (res.truth !== 'correct' && keyMatch(text, g.p.truth.groups)) { res.truth = 'correct'; out = g.p.truth.success.slice(0, 1); }
