@@ -95,6 +95,7 @@
   }
   // 時間切れ：会話を止めて、患者は帰ってしまう
   function timeUp() {
+    $('d-wait').hidden = true;
     BGM.sfx('fail');
     timer.on = false; timer.left = 0; renderTimer();
     talkSeq++; clearInterval(typing); typing = null; queue = []; onQueueEnd = null; busy = false;
@@ -510,15 +511,21 @@
     });
   }
   // 返事を待つあいだ「……」を出す
+  // 返事を待つあいだ：あなたの言葉はそのまま読めるように残し、下に「〇〇が考えています…」を出す
+  // 返事が早く来ても、あなたの言葉は少なくとも MIN_SHOW ミリ秒は表示する
+  var MIN_SHOW = 1500;
   function waitReply(promise, cb) {
-    var done = false, dots = 0, timer = null;
-    promise.then(function (res) { done = true; clearInterval(timer); cb(res); });
-    setTimeout(function () {
-      if (done) return;
-      var dlg = $('dialog');
-      dlg.className = 'dialog p'; $('d-name').textContent = P.name; $('d-text').textContent = '…　'; scene.talk = false; // 名前と同時に文も消す（あなたの文が相手のせりふに見えないように）
-      timer = setInterval(function () { dots = (dots + 1) % 4; $('d-text').textContent = '……'.slice(0, 1 + dots % 2) + '　'; }, 350);
-    }, 150);
+    var t0 = Date.now(), dots = 0, timer = null, w = $('d-wait');
+    var show = setTimeout(function () {
+      w.hidden = false; w.textContent = P.name + 'が考えています…';
+      timer = setInterval(function () { dots = (dots + 1) % 3; w.textContent = P.name + 'が考えています' + '…'.repeat(dots + 1); }, 450);
+    }, 400);
+    promise.then(function (res) {
+      setTimeout(function () {
+        clearTimeout(show); clearInterval(timer); w.hidden = true;
+        cb(res);
+      }, Math.max(0, MIN_SHOW - (Date.now() - t0)));
+    });
   }
 
   function setInput(s) {

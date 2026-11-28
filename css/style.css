@@ -101,6 +101,8 @@ canvas { display: block; }
 #cv-nurse { display: none; float: left; width: 48px; height: 48px; margin: 0 10px 4px 0; border-radius: 8px; }
 .dialog.nurse #cv-nurse { display: block; }
 #d-text { margin: 0; font-size: 17px; line-height: 1.65; white-space: pre-wrap; }
+.d-wait { margin: 6px 0 0; font-size: 13px; color: #a08060; }
+.d-wait[hidden] { display: none; }
 .next { position: absolute; right: 12px; bottom: 6px; color: #d08a3a; animation: bob 1s infinite; display: none; }
 .dialog.more .next { display: block; }
 @keyframes bob { 50% { transform: translateY(3px); } }
