@@ -6,6 +6,7 @@
 
 | ファイル | 元の素材 | 使う場面 |
 |---|---|---|
+| pochi.mp3 | Interface Sounds / click_001.ogg | タイトルのモードボタン（ポチッ） |
 | tap.mp3 | Interface Sounds / click_003.ogg | 会話をタップして進める |
 | send.mp3 | Interface Sounds / pluck_002.ogg | 質問を送信 |
 | open.mp3 | Interface Sounds / open_001.ogg | カルテ・ログを開く |

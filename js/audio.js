@@ -188,7 +188,7 @@ var BGM = (function () {
 
   // ---------- 効果音（audio/se/*.mp3：Kenney の CC0 素材。audio/README.md） ----------
   // 名前 → 音量。読みこめていないとき・失敗したときは鳴らさない（ピキーンだけは合成音で代わりに鳴らす）
-  var SE = { tap: 0.25, send: 0.5, open: 0.4, close: 0.35, clue: 0.55, trust: 0.45, anger: 0.5, hint: 0.5, warn: 0.6, episode: 0.6, clear: 0.65, fail: 0.6 };
+  var SE = { pochi: 0.7, tap: 0.25, send: 0.5, open: 0.4, close: 0.35, clue: 0.55, trust: 0.45, anger: 0.5, hint: 0.5, warn: 0.6, episode: 0.6, clear: 0.65, fail: 0.6 };
   var SE_V = (document.currentScript && (document.currentScript.src.match(/\?v=\w+/) || [''])[0]) || '';
   var seBuf = {}, seLoading = false, lastSe = {};
   function loadSe() {

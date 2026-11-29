@@ -334,8 +334,8 @@
 
   // ---------- タイトル ----------
   // タイトルの2つのボタン：ふつうモード／推理モード（⚙設定の「案内と候補ボタン」と同じ）
-  $('btn-start-reason').onclick = function () { save.guide = false; store(); startGame(); };
-  $('btn-start').onclick = function () { save.guide = true; store(); startGame(); };
+  $('btn-start-reason').onclick = function () { BGM.sfx('pochi'); save.guide = false; store(); startGame(); };
+  $('btn-start').onclick = function () { BGM.sfx('pochi'); save.guide = true; store(); startGame(); };
   function startGame() {
     music();
     buildList(); show('scr-select');
