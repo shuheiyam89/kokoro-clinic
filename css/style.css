@@ -18,8 +18,8 @@ canvas { display: block; }
 /* タイトル */
 .title-art { flex: 1; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
 .title-art canvas { width: 100%; }
-.title-box { text-align: center; padding: 18px 16px 34px; background: linear-gradient(rgba(251,243,230,0), rgba(251,243,230,.92) 22%); }
-.title-box h1 .logo { display: block; width: min(92vw, 400px); margin: 4px auto 14px; }
+.title-box { text-align: center; padding: 8px 16px 24px; background: linear-gradient(rgba(251,243,230,0), rgba(251,243,230,.92) 22%); }
+.title-box h1 .logo { display: block; width: min(88vw, 380px); margin: 2px auto 8px; }
 .title-box h1 { margin: 2px 0; font-size: 40px; color: #ffe0a6; letter-spacing: 4px; text-shadow: 0 3px 0 #b5654b; font-weight: normal; }
 .title-sub { margin: 0; color: #7a6352; font-size: 15px; }
 .title-sub2 { margin: 0 0 22px; color: #d0607e; font-size: 16px; }
@@ -32,6 +32,10 @@ canvas { display: block; }
 .en-title small { display: block; font-size: 14px; font-weight: 500; color: #9a7a5a; letter-spacing: 0; }
 .lang-pick .btn { min-width: 120px; margin: 4px 6px; }
 .lang-pick .btn.ghost-btn { background: #fff6e8; color: #7a4a2a; box-shadow: 0 4px 0 #ecd3b2; }
+/* 画面の右上の × */
+.modal-x { position: absolute; top: 8px; right: 10px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #f6e7d6; color: #7a4a2a; font-size: 24px; line-height: 40px; padding: 0; cursor: pointer; z-index: 2; }
+.modal-x:active { transform: scale(.94); }
+#modal-body h3 { padding-right: 40px; }
 .mode-note { margin: 8px auto 2px; font-size: 12px; color: #7a6352; max-width: 320px; }
 body.bigtext .mode-note { font-size: 15px; }
 
@@ -142,7 +146,7 @@ body.bigtext .mode-note { font-size: 15px; }
 /* モーダル */
 .modal { position: absolute; inset: 0; background: rgba(90,60,40,.42); display: none; align-items: flex-end; z-index: 10; }
 .modal.open { display: flex; }
-.sheet { width: 100%; max-height: 85%; background: #fff6e6; color: #33261f; border-radius: 16px 16px 0 0; padding: 18px 16px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+.sheet { position: relative; width: 100%; max-height: 85%; background: #fff6e6; color: #33261f; border-radius: 16px 16px 0 0; padding: 18px 16px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
 #modal-body { overflow-y: auto; flex: 1; margin-bottom: 12px; padding-bottom: 12px; font-size: 15px; line-height: 1.7; }
 /* 下にまだ続きがあるときは、ボタンの手前でふわっと消して「続きがある」と分かるように（文字がボタンに重なって見えないように） */
 #modal-body.more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent); }

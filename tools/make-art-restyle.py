@@ -258,6 +258,9 @@ if __name__ == '__main__':
     if want('logo'):
         logo = remove_checker(load('logo'))
         logo = logo.crop(logo.getchannel('A').point(lambda v: 255 if v >= 8 else 0).getbbox())
+        # 上下の空き（はぐれた点だけの行）を切る：中身のある行（不透明な点が7つ以上）だけ残す
+        al = np.asarray(logo.getchannel('A')); rows = np.nonzero((al > 60).sum(1) > 6)[0]
+        logo = logo.crop((0, max(0, rows.min() - 8), logo.width, min(logo.height, rows.max() + 8)))
         k = 320 * S / logo.width
         clean(shrink(logo, (320 * S, round(logo.height * k)))).save(os.path.join(OUT, 'logo.png'), optimize=True)
     print('done')

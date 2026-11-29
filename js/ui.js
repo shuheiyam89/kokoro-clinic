@@ -188,6 +188,11 @@
     b.classList.toggle('more', more); if (h) h.hidden = !more;
   }
   $('modal-body').addEventListener('scroll', updateScrollHint);
+  // 右上の × は、下のボタンと同じ働き
+  $('modal-x').onclick = function () { $('modal-close').click(); };
+  // タイトルの言語ボタン（日本語のときは「English」、英語のときは「日本語」）
+  $('btn-lang').textContent = LANG === 'en' ? '🌐 日本語' : '🌐 English';
+  $('btn-lang').onclick = function () { BGM.sfx('pikon'); save.lang = LANG === 'en' ? 'ja' : 'en'; store(); location.href = location.pathname; };
   $('modal-close').onclick = function () {
     BGM.sfx('close');
     $('modal').classList.remove('open');
