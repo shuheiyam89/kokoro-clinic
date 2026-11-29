@@ -879,5 +879,18 @@
   fitHeight();
   requestAnimationFrame(loop);
   // 起動したらオープニングから始める
-  startOpening();
+  // はじめて開いたときは、オープニングの前に言語を選んでもらう（スマホの言語で選んだほうを目立たせる）
+  // 自動操作（テスト・撮影）や ?lang= のときは出さない
+  if (!save.lang && !navigator.webdriver && !/[?&]lang=/.test(location.search)) {
+    openModal('<div class="result lang-pick"><h3>🌐 Language / 言語</h3><p>Please choose a language.<br>言語を選んでください。</p>' +
+      '<p class="fb-row"><button class="btn' + (LANG === 'ja' ? '' : ' ghost-btn') + '" data-lang="ja">日本語</button> <button class="btn' + (LANG === 'en' ? '' : ' ghost-btn') + '" data-lang="en">English</button></p>' +
+      '<p class="set-note">あとから「⚙ 設定」で変えられます / You can change it later in ⚙ Settings.</p></div>', LANG === 'en' ? 'Continue' : 'はじめる', function () { save.lang = LANG; store(); startOpening(); });
+    document.querySelectorAll('.lang-pick [data-lang]').forEach(function (b) {
+      b.onclick = function () {
+        var v = b.getAttribute('data-lang'); save.lang = v; store();
+        if (v !== LANG) { location.href = location.pathname; return; } // 言語を変えたら読み直して、その言語でオープニング
+        $('modal').classList.remove('open'); modalOnClose = null; startOpening();
+      };
+    });
+  } else startOpening();
 })();
