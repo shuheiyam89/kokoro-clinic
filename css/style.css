@@ -83,7 +83,8 @@ canvas { display: block; }
 .seg button.on { background: #f5ac6a; border-color: #f5ac6a; color: #4a2a14; font-weight: 700; }
 .set-note { font-size: 12px; color: #9a7a5a; margin: 4px 0 0; }
 /* 結果画面の絵 */
-.res-art { margin: 0 -4px 8px; }
+.res-art { margin: 0 -4px 6px; }
+.result .res-art img { max-height: 24vh; object-fit: cover; object-position: 50% 45%; }
 .res-art img { width: 100%; border-radius: 14px; display: block; box-shadow: 0 4px 14px rgba(140,90,50,.2); }
 .missed { text-align: left; margin: 6px auto 0; padding: 8px 10px; background: #fff6e3; border-radius: 10px; font-size: 13px; line-height: 1.6; max-width: 340px; color: #6b4a36; }
 .missed b { color: #c0603a; }
@@ -151,7 +152,8 @@ canvas { display: block; }
 .log .nurse { color: #c94f7c; }
 .howto li { margin-bottom: 6px; }
 .result { text-align: center; }
-.result .big { font-size: 26px; color: #c94f7c; margin: 6px 0; }
+.result .big { font-size: 22px; color: #c94f7c; margin: 2px 0; }
+.result h3 { margin: 0 0 6px !important; }
 
 /* キーボードが出ているとき：キャラの顔まわりだけ残して画面を詰める */
 #app.kb .stage canvas { height: calc(var(--app-h) * .28); object-fit: cover; object-position: 50% 38%; }
@@ -202,7 +204,7 @@ canvas { display: block; }
 /* 大事なフレーズは赤字 */
 em.key { font-style: normal; color: #d8322a; font-weight: bold; }
 .dialog.narr em.key { color: #d8322a; }
-.result .route { color: #7a4a2a; background: #fff1d6; border-radius: 10px; padding: 8px; line-height: 1.6; }
+.result .route { color: #7a4a2a; background: #fff1d6; border-radius: 10px; padding: 6px 8px; line-height: 1.5; margin: 6px 0; }
 .result .route small { color: #9a7a5a; }
 
 /* テストプレイの感想 */
@@ -219,7 +221,7 @@ em.key { font-style: normal; color: #d8322a; font-weight: bold; }
 /* メーターはタップで説明 */
 .meters { cursor: pointer; }
 /* スコア */
-.warm { margin: 2px auto 8px; color: #7a4a2a; font-size: 15px; line-height: 1.7; max-width: 320px; }
+.warm { margin: 0 auto 4px; color: #7a4a2a; font-size: 15px; line-height: 1.7; max-width: 320px; }
 .score-wrap { margin: 8px auto; max-width: 320px; }
 .score-wrap summary { cursor: pointer; color: #9a7a5a; font-size: 14px; list-style: none; padding: 6px; border-radius: 10px; background: #fff6e3; }
 .score-wrap summary::-webkit-details-marker { display: none; }
@@ -248,7 +250,8 @@ em.key { font-style: normal; color: #d8322a; font-weight: bold; }
 
 /* 開放画面（課金ゲート。Play版だけ） */
 #patient-list li.locked.paid { opacity: .85; cursor: pointer; }
-.result .fb-row .btn { margin: 4px 2px; }
+.result .fb-row { margin: 4px 0; }
+.result .fb-row .btn { margin: 3px 2px; padding: 9px 16px; font-size: 15px; }
 #patient-list li.locked.paid .info { opacity: 1; color: #7a4a2a; }
 .result.paywall .pw-points { text-align: left; margin: 8px auto; padding-left: 1.2em; line-height: 1.7; max-width: 320px; }
 .result.paywall #pw-msg { color: #e0413a; font-size: 13px; min-height: 1em; }
@@ -280,3 +283,11 @@ body.bigtext .inputbar input { font-size: 18px; }
 body.bigtext .tool { font-size: 16px; }
 body.bigtext #modal-body { font-size: 17px; }
 body.bigtext .karte, body.bigtext .clues li { font-size: 16px; }
+body.bigtext .who b { font-size: 21px; }
+body.bigtext .who small, body.bigtext .mrow .lbl { font-size: 15px; }
+body.bigtext .op-box p { font-size: 21px; }
+body.bigtext .sel-lead, body.bigtext #patient-list .info { font-size: 16px; }
+body.bigtext #patient-list .info b { font-size: 19px; }
+body.bigtext .warm, body.bigtext .missed, body.bigtext .result .route { font-size: 17px; }
+body.bigtext .btn { font-size: 19px; }
+body.bigtext .phase-tag, body.bigtext .timer { font-size: 15px; }

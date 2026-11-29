@@ -343,6 +343,7 @@
   }
   $('btn-settings').onclick = function () {
     openModal('<h3>⚙ 設定</h3>' +
+      '<div class="set-row"><b>🔠 文字の大きさ</b>' + seg('big', [['false', 'ふつう'], ['true', '大きい']], !!save.big) + '<p class="set-note">老眼の方や、スマホの字が読みにくいときは「大きい」がおすすめです。</p></div>' +
       '<div class="set-row"><b>文字の出る速さ</b>' + seg('speed', [['normal', 'ふつう'], ['fast', 'はやい'], ['instant', '一瞬']], save.speed || 'normal') + '<p class="set-note">会話中に画面をタップしても、その文をすぐ全部出せます。</p></div>' +
       '<div class="set-row"><b>💭 案内と候補ボタン</b>' + seg('guide', [['true', 'あり'], ['false', 'なし（推理モード）']], guideOn()) + '<p class="set-note">「なし」にすると、次に聞くことの案内・看護師ミケの助言・質問の候補が出ません（💡ヒントは使えます）。自分の力で解くと、クリア時に <b>+300点</b>。</p></div>' +
       '<div class="set-row"><b>⏱ 診察の制限時間</b>' + seg('timer', [['true', '10分'], ['false', 'なし（ゆっくり）']], timerOn()) + '<p class="set-note">「なし」にすると、時間を気にせずじっくり話せます。</p></div>');
@@ -351,6 +352,7 @@
         var key = b.parentNode.getAttribute('data-key'), v = b.getAttribute('data-v');
         save[key] = v === 'true' ? true : v === 'false' ? false : v; store();
         b.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        if (key === 'big') applyFont();
       };
     });
   };
@@ -488,7 +490,7 @@
       '<li><span class="ti">📋</span><span><b>赤い字</b>は大事な手がかり。📋カルテにたまります。気になる持ち物などを聞くと<b>✦エピソード</b>が起き、結末が変わります。</span></li>' +
       '<li><span class="ti">⏱</span><span>1人の診察は<b>10分</b>まで。時間が来ると患者は帰ってしまいます（右上に残り時間。文字を入力している間は止まります）。タイトル画面の「⚙ 設定」で、時間なし・文字の速さ・案内なし（推理モード）を選べます。</span></li>' +
       '<li><span class="ti">💡</span><span>困ったら<b>💡ヒント</b>。使えるのは<b>1回だけ</b>です。</span></li></ol>' +
-      '<p class="tut-note">字が小さいときは、タイトル画面の「🔠 文字」で大きくできます。</p>';
+      '<p class="tut-note"><b>字が小さいときは</b>、タイトル画面の「🔠 文字」か「⚙ 設定」で大きくできます。</p>';
   }
 
   // 台本を入力待ちまで進める（あなたの声かけ say も、AIが患者の返事を作る）
@@ -560,10 +562,6 @@
     renderChips(s);
     tag.className = 'phase-tag' + (type === 'counsel' ? ' counsel' : '');
     tag.textContent = type === 'truth' ? '🔍 真実をつげる' : type === 'counsel' ? '💗 背中を押す言葉をかけよう' : '';
-    if (type === 'ask' && G && G.noGuide && ST.clues.length >= 3) {
-      tag.textContent = '🔍 隠していることを言いあてられそう';
-      if (!G.cueShown) { G.cueShown = true; toast('🔍 手がかりがそろってきた。思いあたったら、隠していることをそのまま言ってみよう'); }
-    }
   }
 
   // ---------- 候補ボタン（文字を打たなくても遊べるように） ----------
