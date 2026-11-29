@@ -24,6 +24,12 @@ canvas { display: block; }
 .title-sub { margin: 0; color: #7a6352; font-size: 15px; }
 .title-sub2 { margin: 0 0 22px; color: #d0607e; font-size: 16px; }
 .title-box .btn { display: block; margin: 10px auto 0; }
+/* 推理モードではじめる（ミントの副ボタン） */
+.title-box .btn.big { width: min(86vw, 340px); padding: 13px 16px; font-size: 20px; }
+.btn.reason { background: #cdeadb; color: #1f4a3c; box-shadow: 0 4px 0 #8fc2ab; }
+.btn.reason:active { box-shadow: 0 1px 0 #8fc2ab; }
+.mode-note { margin: 8px auto 2px; font-size: 12px; color: #7a6352; max-width: 320px; }
+body.bigtext .mode-note { font-size: 15px; }
 
 /* ヘッダー */
 .bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top)); background: rgba(255,233,206,.95); box-shadow: 0 2px 0 #f0d3ae; }

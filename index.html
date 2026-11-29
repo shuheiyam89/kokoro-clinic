@@ -16,7 +16,7 @@
 <script>
 // 古い版がブラウザに残っていたら、最新版を読み直す
 (function () {
-  var V = '56'; window.V = V;
+  var V = '57'; window.V = V;
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (v) {
     v = v.trim();
     if (v && v !== V && sessionStorage.getItem('kokoro_reload') !== v) {
@@ -28,7 +28,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=56">
+<link rel="stylesheet" href="css/style.css?v=57">
 </head>
 <body>
 <div id="app">
@@ -38,8 +38,10 @@
     <div class="title-art"><canvas id="cv-title"></canvas></div>
     <div class="title-box">
       <p class="title-sub">宇宙ステーションの</p>
-      <h1><img class="logo" src="img/logo.png?v=56" alt="こころ診療所 ～ささやきカルテ～"></h1>
-      <button class="btn big" id="btn-start">はじめる</button>
+      <h1><img class="logo" src="img/logo.png?v=57" alt="こころ診療所 ～ささやきカルテ～"></h1>
+      <button class="btn big" id="btn-start">ふつうモードではじめる</button>
+      <button class="btn big reason" id="btn-start-reason">🔍 推理モードではじめる</button>
+      <p class="mode-note">推理モード：案内と質問の候補なし。自分の言葉だけで解くと、クリア時に+300点</p>
       <div class="title-links">
         <button class="btn ghost" id="btn-howto">あそびかた</button>
         <button class="btn ghost" id="btn-opening">オープニング</button>
@@ -108,14 +110,14 @@
       <button class="btn" id="modal-close">とじる</button></div></div>
 
 </div>
-<script src="js/data-patients.js?v=56"></script>
-<script src="js/data-flow.js?v=56"></script><script src="js/data-stage2.js?v=56"></script>
-<script src="js/engine.js?v=56"></script>
-<script src="js/story.js?v=56"></script>
-<script src="js/ai.js?v=56"></script>
-<script src="js/audio.js?v=56"></script>
-<script src="js/pixel.js?v=56"></script>
-<script src="js/paywall.js?v=56"></script>
-<script src="js/ui.js?v=56"></script>
+<script src="js/data-patients.js?v=57"></script>
+<script src="js/data-flow.js?v=57"></script><script src="js/data-stage2.js?v=57"></script>
+<script src="js/engine.js?v=57"></script>
+<script src="js/story.js?v=57"></script>
+<script src="js/ai.js?v=57"></script>
+<script src="js/audio.js?v=57"></script>
+<script src="js/pixel.js?v=57"></script>
+<script src="js/paywall.js?v=57"></script>
+<script src="js/ui.js?v=57"></script>
 </body>
 </html>

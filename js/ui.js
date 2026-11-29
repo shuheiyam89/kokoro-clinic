@@ -333,7 +333,10 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   // ---------- タイトル ----------
-  $('btn-start').onclick = function () {
+  // タイトルの2つのボタン：ふつうモード／推理モード（⚙設定の「案内と候補ボタン」と同じ）
+  $('btn-start-reason').onclick = function () { save.guide = false; store(); startGame(); };
+  $('btn-start').onclick = function () { save.guide = true; store(); startGame(); };
+  function startGame() {
     music();
     buildList(); show('scr-select');
   };
