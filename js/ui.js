@@ -1,5 +1,6 @@
 // 画面まわり
 (function () {
+  I18N.applyStatic(); // 英語のときは index.html の文字を英語に
   var $ = function (id) { return document.getElementById(id); };
   var SAVE_KEY = 'kokoro_clinic_v1';
   var save = load();
@@ -10,7 +11,7 @@
   // 文字サイズ（大きくすると、会話・候補ボタン・入力欄の字が大きくなる）
   function applyFont() {
     document.body.classList.toggle('bigtext', !!save.big);
-    var b = document.getElementById('btn-font'); if (b) b.textContent = '🔠 文字：' + (save.big ? '大きい' : 'ふつう');
+    var b = document.getElementById('btn-font'); if (b) b.textContent = T('🔠 文字：') + (save.big ? T('大きい') : T('ふつう'));
   }
   applyFont();
   document.getElementById('btn-font').onclick = function () { save.big = !save.big; store(); applyFont(); };
@@ -60,8 +61,8 @@
   // 看護師ミケの表情：言葉の調子で選ぶ
   var nurseMood = 'normal';
   function moodOf(t) {
-    if (/おしい|まだ|大丈夫|気をつけ|怒|帰って/.test(t)) return 'worry';
-    if (/！/.test(t) && !/？/.test(t)) return 'happy';
+    if (/おしい|まだ|大丈夫|気をつけ|怒|帰って|so close|not yet|careful|angry|leave|hurry/i.test(t)) return 'worry';
+    if (/[！!]/.test(t) && !/[？?]/.test(t)) return 'happy';
     return 'normal';
   }
   // 手がかりが出たときの「ピキーン」（同じ瞬間に2回鳴らさない）
@@ -89,7 +90,7 @@
     timer.left -= dt;
     var sec = Math.ceil(timer.left / 1000);
     if (sec !== before) renderTimer();
-    if (sec <= 180 && !timer.warned[180]) { timer.warned[180] = true; toast('⏱ のこり3分です'); }
+    if (sec <= 180 && !timer.warned[180]) { timer.warned[180] = true; toast(T('⏱ のこり3分です')); }
     if (sec <= 60 && !timer.warned[60]) { timer.warned[60] = true; nurseWarn(); }
     if (timer.left <= 0) timeUp();
   }
@@ -102,13 +103,13 @@
     setInput(null); $('inp').blur(); scene.fade = -0.03;
     setTimeout(function () {
       var p = P;
-      openModal('<div class="result gameover"><h3>TIME UP</h3><p class="big">⏱ 診察の時間が終わってしまった…</p><p>' + esc(p.name) + 'は「また来ます」と言って、帰っていった。<br>1人の診察は10分まで。聞きたいことをしぼって、もう一度ためしてみよう。</p></div>' + leaveButtons() + fbButton(), 'もう一度', function () { startSession(p); });
+      openModal(T('<div class="result gameover"><h3>TIME UP</h3><p class="big">⏱ 診察の時間が終わってしまった…</p><p>') + esc(p.name) + T('は「また来ます」と言って、帰っていった。<br>1人の診察は10分まで。聞きたいことをしぼって、もう一度ためしてみよう。</p></div>') + leaveButtons() + fbButton(), T('もう一度'), function () { startSession(p); });
       hookLeave();
-      hookFeedback({ where: '診察', patient: p.name, result: '時間切れ', after: function () { startSession(p); } });
+      hookFeedback({ where: T('診察'), patient: p.name, result: T('時間切れ'), after: function () { startSession(p); } });
     }, 900);
   }
   // 1分前：看護師ミケが声をかける（入力待ちなら今すぐ、会話中なら次のせりふの前、返事待ちならその次の会話の頭に）
-  var WARN_LINE = { who: 'nurse', keep: true, mood: 'worry', text: '先生、次の患者様の時間が迫っています。あと1分です！' }, pendingWarn = false;
+  var WARN_LINE = { who: 'nurse', keep: true, mood: 'worry', text: T('先生、次の患者様の時間が迫っています。あと1分です！') }, pendingWarn = false;
   function nurseWarn() {
     BGM.sfx('warn');
     if (waiting && !busy) { var s = waiting; setInput(null); play([WARN_LINE], function () { setInput(s); }); }
@@ -117,7 +118,7 @@
   }
   // ゲームオーバー後に、タイトル・予約リストへ戻るボタン
   function leaveButtons() {
-    return '<p class="fb-row"><button class="btn ghost" id="btn-go-title">🏠 タイトルへ戻る</button><button class="btn ghost" id="btn-go-list">📋 予約リストへ</button></p>';
+    return T('<p class="fb-row"><button class="btn ghost" id="btn-go-title">🏠 タイトルへ戻る</button><button class="btn ghost" id="btn-go-list">📋 予約リストへ</button></p>');
   }
   function hookLeave() {
     var close = function () { $('modal').classList.remove('open'); modalOnClose = null; clearInterval(typing); typing = null; queue = []; busy = false; setInput(null); };
@@ -127,7 +128,7 @@
   function hintUsed() { return !!(G && (G.hints || 0) >= 1); }
   function resetHint() {
     var b = $('btn-hint');
-    b.innerHTML = hintUsed() ? '💡 使用済み' : '💡 ヒント<small>1回</small>';
+    b.innerHTML = hintUsed() ? T('💡 使用済み') : T('💡 ヒント<small>1回</small>');
     if (hintUsed()) b.disabled = true;
   }
   function loop(ts) {
@@ -176,7 +177,7 @@
   function openModal(html, closeLabel, onClose) {
     $('modal-body').innerHTML = html;
     setTimeout(updateScrollHint, 30); setTimeout(updateScrollHint, 400);
-    $('modal-close').textContent = closeLabel || 'とじる';
+    $('modal-close').textContent = closeLabel || T('とじる');
     modalOnClose = onClose || null;
     $('modal').classList.add('open');
   }
@@ -194,24 +195,24 @@
   };
   // ---------- ♥と💢の説明 ----------
   function metersHelp() {
-    return '<h4><span style="color:#ff5a7e">♥</span> 信頼度（5つまで）</h4><p>患者があなたをどれだけ信頼しているか。気持ちに寄り添う言葉や、相手の誇りを認める言葉で上がり、きつい言い方で下がります。<b>信頼が足りないと、心の奥の話はしてくれません。</b></p>' +
-      '<h4>💢 怒りメーター</h4><p>患者が嫌だと感じる言い方をするとたまります。<b>満タンになると怒って帰ってしまいます</b>（真実を打ち明けたあとは帰りません）。謝ったり寄り添ったりすると、少し下がります。</p>';
+    return T('<h4><span style="color:#ff5a7e">♥</span> 信頼度（5つまで）</h4><p>患者があなたをどれだけ信頼しているか。気持ちに寄り添う言葉や、相手の誇りを認める言葉で上がり、きつい言い方で下がります。<b>信頼が足りないと、心の奥の話はしてくれません。</b></p>') +
+      T('<h4>💢 怒りメーター</h4><p>患者が嫌だと感じる言い方をするとたまります。<b>満タンになると怒って帰ってしまいます</b>（真実を打ち明けたあとは帰りません）。謝ったり寄り添ったりすると、少し下がります。</p>');
   }
-  $('s-meters').onclick = function () { openModal('<h3>メーターの見かた</h3>' + metersHelp()); };
+  $('s-meters').onclick = function () { openModal(T('<h3>メーターの見かた</h3>') + metersHelp()); };
 
   // ---------- スコア・記録 ----------
   // クリア1000点＋エピソード1つ300点＋信頼♥1つ100点＋質問が少ないほど最大600点－怒り1つ100点－ヒント1回100点
   function scoreOf(p, st, g) {
     var rt = Engine.route(p, st), asked = g.asked || 0, hints = g.hints || 0;
     var parts = [
-      ['クリア', 1000],
-      ['エピソード ' + rt.found + '個', rt.found * 300],
-      ['信頼度 ♥' + st.trust, st.trust * 100],
-      ['質問 ' + asked + '回', Math.max(0, 30 - asked) * 20],
-      ['怒り 💢' + (st.anger || 0), -(st.anger || 0) * 100],
-      ['ヒント ' + hints + '回', -hints * 100]
+      [T('クリア'), 1000],
+      [T('エピソード ') + rt.found + T('個'), rt.found * 300],
+      [T('信頼度 ♥') + st.trust, st.trust * 100],
+      [T('質問 ') + asked + T('回'), Math.max(0, 30 - asked) * 20],
+      [T('怒り 💢') + (st.anger || 0), -(st.anger || 0) * 100],
+      [T('ヒント ') + hints + T('回'), -hints * 100]
     ];
-    if (g.noGuide) parts.push(['案内なしボーナス', 300]);
+    if (g.noGuide) parts.push([T('案内なしボーナス'), 300]);
     var total = Math.max(0, parts.reduce(function (a, x) { return a + x[1]; }, 0));
     var rank = total >= 2700 ? 'S' : total >= 2200 ? 'A' : total >= 1700 ? 'B' : 'C';
     return { total: total, rank: rank, parts: parts, route: rt };
@@ -229,13 +230,13 @@
     var recs = save.records || {}, sum = 0;
     var rows = PATIENTS.map(function (p, i) {
       var r = recs[p.id];
-      if (!r) return '<div class="rec locked"><b>' + (unlocked(i) ? esc(p.name) : '？？？') + '</b><span>まだクリアしていません</span></div>';
+      if (!r) return '<div class="rec locked"><b>' + (unlocked(i) ? esc(p.name) : '？？？') + T('</b><span>まだクリアしていません</span></div>');
       sum += r.best;
-      var ends = ['normal', 'good', 'best'].map(function (k, j) { return '<span class="end' + (r.routes[k] ? ' got' : '') + '">' + '★'.repeat(j + 1) + (r.routes[k] ? '「' + esc(r.routes[k]) + '」' : '？') + '</span>'; }).join('');
-      return '<div class="rec"><b>' + esc(p.name) + '</b><span class="rank r' + r.rank + '">' + r.rank + '</span><span class="pts">' + r.best + '点</span>' +
-        '<div class="ends">' + ends + '</div><small>クリア ' + r.clears + '回　エピソード最高 ' + (r.found || 0) + ' / ' + (r.total || 2) + '</small></div>';
+      var ends = ['normal', 'good', 'best'].map(function (k, j) { return '<span class="end' + (r.routes[k] ? ' got' : '') + '">' + '★'.repeat(j + 1) + (r.routes[k] ? T('「') + esc(r.routes[k]) + T('」') : '？') + '</span>'; }).join('');
+      return '<div class="rec"><b>' + esc(p.name) + '</b><span class="rank r' + r.rank + '">' + r.rank + '</span><span class="pts">' + r.best + T('点</span>') +
+        '<div class="ends">' + ends + T('</div><small>クリア ') + r.clears + T('回　エピソード最高 ') + (r.found || 0) + ' / ' + (r.total || 2) + '</small></div>';
     }).join('');
-    openModal('<h3>🏆 記録</h3>' + rows + '<p class="rec-sum">合計スコア <b>' + sum + '</b> 点</p><p class="rec-note">スコアは、クリア＋見つけたエピソード＋信頼度＋質問の少なさ。怒らせたりヒントを使ったりすると下がります。</p>');
+    openModal(T('<h3>🏆 記録</h3>') + rows + T('<p class="rec-sum">合計スコア <b>') + sum + T('</b> 点</p><p class="rec-note">スコアは、クリア＋見つけたエピソード＋信頼度＋質問の少なさ。怒らせたりヒントを使ったりすると下がります。</p>'));
   }
   $('btn-records').onclick = openRecords;
   $('btn-records2').onclick = openRecords;
@@ -244,7 +245,7 @@
   var SHARE_URL = 'https://shuheiyam89.github.io/kokoro-clinic/';
   var STARS = { normal: 1, good: 2, best: 3 };
   function shareText(p, sc) {
-    return '「こころ診療所」で' + p.name + 'の悩みを解決！ ' + '★'.repeat(STARS[sc.route.key]) + ' エンディング「' + sc.route.name + '」 スコア' + sc.total + '点（' + sc.rank + 'ランク）';
+    return T('「こころ診療所」で') + p.name + T('の悩みを解決！ ') + '★'.repeat(STARS[sc.route.key]) + T(' エンディング「') + sc.route.name + T('」 スコア') + sc.total + T('点（') + sc.rank + T('ランク）');
   }
   function shareImage(p, sc, cb) {
     var W = 1200, H = 630, c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -259,11 +260,11 @@
     x.fillStyle = gr; x.fillRect(0, 330, W, H - 330);
     var font = "bold 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', sans-serif";
     x.textAlign = 'center'; x.fillStyle = '#c0603a'; x.font = font.replace('bold', 'bold 58px');
-    x.fillText(p.name + 'の悩みを解決！', W / 2, 470);
+    x.fillText(p.name + T('の悩みを解決！'), W / 2, 470);
     x.fillStyle = '#5a3a28'; x.font = font.replace('bold', 'bold 36px');
-    x.fillText('★'.repeat(STARS[sc.route.key]) + '  エンディング「' + sc.route.name + '」', W / 2, 530);
+    x.fillText('★'.repeat(STARS[sc.route.key]) + T('  エンディング「') + sc.route.name + T('」'), W / 2, 530);
     x.fillStyle = '#e0803a'; x.font = font.replace('bold', 'bold 38px');
-    x.fillText('スコア ' + sc.total + ' 点　' + sc.rank + 'ランク', W / 2, 590);
+    x.fillText(T('スコア ') + sc.total + T(' 点　') + sc.rank + T('ランク'), W / 2, 590);
     var logo = new Image();
     logo.onload = function () { x.drawImage(logo, 24, 18, 300, Math.round(logo.height * 300 / logo.width)); done(); };
     logo.onerror = done; logo.src = 'img/logo.png?v=' + (window.V || '');
@@ -279,13 +280,13 @@
       }
       // 画像つきで共有できない端末：画像を見せて、X・LINE・リンクのコピーを選べるようにする
       var enc = encodeURIComponent;
-      openModal('<div class="share"><h3>📣 シェアする</h3><img src="' + url + '" alt="クリア画面"><p class="share-note">画像は長押し（右クリック）で保存できます</p>' +
-        '<a class="btn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=' + enc(text) + '&url=' + enc(SHARE_URL) + '">Xでシェア</a>' +
-        '<a class="btn" target="_blank" rel="noopener" href="https://line.me/R/share?text=' + enc(text + NL + SHARE_URL) + '">LINEで送る</a>' +
-        '<button class="btn ghost" id="share-copy">文とリンクをコピー</button></div>', 'とじる', after);
+      openModal(T('<div class="share"><h3>📣 シェアする</h3><img src="') + url + T('" alt="クリア画面"><p class="share-note">画像は長押し（右クリック）で保存できます</p>') +
+        '<a class="btn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=' + enc(text) + '&url=' + enc(SHARE_URL) + T('">Xでシェア</a>') +
+        '<a class="btn" target="_blank" rel="noopener" href="https://line.me/R/share?text=' + enc(text + NL + SHARE_URL) + T('">LINEで送る</a>') +
+        T('<button class="btn ghost" id="share-copy">文とリンクをコピー</button></div>'), T('とじる'), after);
       $('share-copy').onclick = function () {
         var t = text + NL + SHARE_URL;
-        (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $('share-copy').textContent = 'コピーしました！'; }, function () { prompt('コピーしてください', t); });
+        (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $('share-copy').textContent = T('コピーしました！'); }, function () { prompt(T('コピーしてください'), t); });
       };
     });
   }
@@ -294,9 +295,9 @@
   var FB_URL = 'https://kokoro-clinic-api.netlify.app/api/feedback';
   var FB_MAIL = 'kokoroclinic.game@gmail.com'; // 感想・お問い合わせのメールアドレス
   function mailLink() {
-    return '<a href="mailto:' + FB_MAIL + '?subject=' + encodeURIComponent('こころ診療所の感想') + '">' + FB_MAIL + '</a>';
+    return '<a href="mailto:' + FB_MAIL + '?subject=' + encodeURIComponent(T('こころ診療所の感想')) + '">' + FB_MAIL + '</a>';
   }
-  function fbButton() { return '<p class="fb-row"><button class="btn ghost fb-open">📝 感想を送る</button></p>'; }
+  function fbButton() { return T('<p class="fb-row"><button class="btn ghost fb-open">📝 感想を送る</button></p>'); }
   function hookFeedback(ctx) {
     var b = document.querySelector('#modal-body .fb-open');
     if (b) b.onclick = function () { openFeedback(ctx); };
@@ -304,12 +305,12 @@
   function openFeedback(ctx) {
     ctx = ctx || {};
     var rating = 0;
-    openModal('<div class="fb"><h3>📝 感想を送る</h3><p class="fb-lead">テストプレイありがとうございます！ 気づいたことを、なんでも教えてください。</p>' +
+    openModal(T('<div class="fb"><h3>📝 感想を送る</h3><p class="fb-lead">テストプレイありがとうございます！ 気づいたことを、なんでも教えてください。</p>') +
       '<div class="fb-stars">' + [1, 2, 3, 4, 5].map(function (n) { return '<button data-n="' + n + '">☆</button>'; }).join('') + '</div>' +
-      '<textarea id="fb-text" maxlength="1000" rows="5" placeholder="よかったところ、わかりにくかったところ、こまったところ、ふしぎな返事をされた場面…"></textarea>' +
-      '<button class="btn" id="fb-send">送る</button><p class="fb-note">送られるのは、この感想・評価・遊んでいた場面・端末の種類だけです。</p><p id="fb-msg"></p>' +
-      '<p class="fb-mail">📮 メールでも受け付けています<br>' + mailLink() + '</p></div>',
-      'とじる', ctx.after);
+      T('<textarea id="fb-text" maxlength="1000" rows="5" placeholder="よかったところ、わかりにくかったところ、こまったところ、ふしぎな返事をされた場面…"></textarea>') +
+      T('<button class="btn" id="fb-send">送る</button><p class="fb-note">送られるのは、この感想・評価・遊んでいた場面・端末の種類だけです。</p><p id="fb-msg"></p>') +
+      T('<p class="fb-mail">📮 メールでも受け付けています<br>') + mailLink() + '</p></div>',
+      T('とじる'), ctx.after);
     var stars = document.querySelectorAll('.fb-stars button');
     Array.prototype.forEach.call(stars, function (s) {
       s.onclick = function () {
@@ -319,16 +320,16 @@
     });
     $('fb-send').onclick = function () {
       var text = $('fb-text').value.trim();
-      if (!text && !rating) { $('fb-msg').textContent = '星をえらぶか、感想を書いてください。'; return; }
-      $('fb-send').disabled = true; $('fb-msg').textContent = '送っています…';
+      if (!text && !rating) { $('fb-msg').textContent = T('星をえらぶか、感想を書いてください。'); return; }
+      $('fb-send').disabled = true; $('fb-msg').textContent = T('送っています…');
       fetch(FB_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: text, rating: rating, where: ctx.where || '', patient: ctx.patient || '', result: ctx.result || '', version: window.V || '' }) })
         .then(function (r) { if (!r.ok) throw new Error(r.status); })
-        .then(function () { $('modal-body').innerHTML = '<div class="result"><h3>ありがとうございました！</h3><p>感想を受け取りました。<br>これからのゲームづくりに役立てます。</p></div>'; })
-        .catch(function () { $('fb-send').disabled = false; $('fb-msg').textContent = 'うまく送れませんでした。少し時間をおいて、もう一度お願いします。'; });
+        .then(function () { $('modal-body').innerHTML = T('<div class="result"><h3>ありがとうございました！</h3><p>感想を受け取りました。<br>これからのゲームづくりに役立てます。</p></div>'); })
+        .catch(function () { $('fb-send').disabled = false; $('fb-msg').textContent = T('うまく送れませんでした。少し時間をおいて、もう一度お願いします。'); });
     };
   }
-  $('btn-feedback').onclick = function () { openFeedback({ where: 'タイトル' }); };
+  $('btn-feedback').onclick = function () { openFeedback({ where: T('タイトル') }); };
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
@@ -345,42 +346,44 @@
     return '<div class="seg" data-key="' + key + '">' + opts.map(function (o) { return '<button type="button" data-v="' + o[0] + '" class="' + (String(cur) === String(o[0]) ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div>';
   }
   $('btn-settings').onclick = function () {
-    openModal('<h3>⚙ 設定</h3>' +
-      '<div class="set-row"><b>🔠 文字の大きさ</b>' + seg('big', [['false', 'ふつう'], ['true', '大きい']], !!save.big) + '<p class="set-note">老眼の方や、スマホの字が読みにくいときは「大きい」がおすすめです。</p></div>' +
-      '<div class="set-row"><b>文字の出る速さ</b>' + seg('speed', [['normal', 'ふつう'], ['fast', 'はやい'], ['instant', '一瞬']], save.speed || 'normal') + '<p class="set-note">会話中に画面をタップしても、その文をすぐ全部出せます。</p></div>' +
-      '<div class="set-row"><b>💭 案内と候補ボタン</b>' + seg('guide', [['true', 'あり'], ['false', 'なし（推理モード）']], guideOn()) + '<p class="set-note">「なし」にすると、次に聞くことの案内・看護師ミケの助言・質問の候補が出ません（💡ヒントは使えます）。自分の力で解くと、クリア時に <b>+300点</b>。</p></div>' +
-      '<div class="set-row"><b>⏱ 診察の制限時間</b>' + seg('timer', [['true', '10分'], ['false', 'なし（ゆっくり）']], timerOn()) + '<p class="set-note">「なし」にすると、時間を気にせずじっくり話せます。</p></div>');
+    openModal(T('<h3>⚙ 設定</h3>') +
+      '<div class="set-row"><b>🌐 Language / 言語</b>' + seg('lang', [['ja', '日本語'], ['en', 'English']], LANG) + '</div>' +
+      T('<div class="set-row"><b>🔠 文字の大きさ</b>') + seg('big', [['false', T('ふつう')], ['true', T('大きい')]], !!save.big) + T('<p class="set-note">老眼の方や、スマホの字が読みにくいときは「大きい」がおすすめです。</p></div>') +
+      T('<div class="set-row"><b>文字の出る速さ</b>') + seg('speed', [['normal', T('ふつう')], ['fast', T('はやい')], ['instant', T('一瞬')]], save.speed || 'normal') + T('<p class="set-note">会話中に画面をタップしても、その文をすぐ全部出せます。</p></div>') +
+      T('<div class="set-row"><b>💭 案内と候補ボタン</b>') + seg('guide', [['true', T('あり')], ['false', T('なし（推理モード）')]], guideOn()) + T('<p class="set-note">「なし」にすると、次に聞くことの案内・看護師ミケの助言・質問の候補が出ません（💡ヒントは使えます）。自分の力で解くと、クリア時に <b>+300点</b>。</p></div>') +
+      T('<div class="set-row"><b>⏱ 診察の制限時間</b>') + seg('timer', [['true', T('10分')], ['false', T('なし（ゆっくり）')]], timerOn()) + T('<p class="set-note">「なし」にすると、時間を気にせずじっくり話せます。</p></div>'));
     document.querySelectorAll('#modal-body .seg button').forEach(function (b) {
       b.onclick = function () {
         var key = b.parentNode.getAttribute('data-key'), v = b.getAttribute('data-v');
         save[key] = v === 'true' ? true : v === 'false' ? false : v; store();
         b.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
         if (key === 'big') applyFont();
+        if (key === 'lang') { setTimeout(function () { location.href = location.pathname; }, 150); } // 言語を変えたら読み直す
       };
     });
   };
   $('btn-howto').onclick = function () {
-    openModal('<h3>あそびかた</h3><ol class="howto">' +
-      '<li>あなたは宇宙ステーションの「こころ診療所」のカウンセラー。いろいろな星の患者が悩みを話しにきます。</li>' +
-      '<li>会話は自動で進みます。画面の会話欄をタップすると次のセリフへ。</li>' +
-      '<li><b>💭のところで、あなたが質問を入力</b>します。自分の言葉でOK！（最初の患者プルルのときだけ、何を聞けばいいかが💭に出ます）</li>' +
-      '<li>患者は何かを<b>隠しています</b>。📋カルテの記述や、話の中の言いよどみがヒントです。</li>' +
-      '<li>さいごに、隠している真実を言いあて、背中を押す言葉をかけたらクリア！</li>' +
-      '<li>文字を打つのが大変なときは、入力欄の上の<b>候補ボタン</b>をタップ。赤い字の言葉について聞いたり、真実を言うときに言葉を足したりできます。</li><li>困ったら💡ヒント（1回目は考え方、2回目は言い方の例）。使うとスコアは少し下がります。</li><li>気になったことを自由に聞くと「エピソード」が起きて、結末が変わることも。</li><li>赤い字は大事な手がかり。</li></ol>' + metersHelp() + '<h4>📮 感想・お問い合わせ</h4><p>' + mailLink() + '</p>');
+    openModal(T('<h3>あそびかた</h3><ol class="howto">') +
+      T('<li>あなたは宇宙ステーションの「こころ診療所」のカウンセラー。いろいろな星の患者が悩みを話しにきます。</li>') +
+      T('<li>会話は自動で進みます。画面の会話欄をタップすると次のセリフへ。</li>') +
+      T('<li><b>💭のところで、あなたが質問を入力</b>します。自分の言葉でOK！（最初の患者プルルのときだけ、何を聞けばいいかが💭に出ます）</li>') +
+      T('<li>患者は何かを<b>隠しています</b>。📋カルテの記述や、話の中の言いよどみがヒントです。</li>') +
+      T('<li>さいごに、隠している真実を言いあて、背中を押す言葉をかけたらクリア！</li>') +
+      T('<li>文字を打つのが大変なときは、入力欄の上の<b>候補ボタン</b>をタップ。赤い字の言葉について聞いたり、真実を言うときに言葉を足したりできます。</li><li>困ったら💡ヒント（1回目は考え方、2回目は言い方の例）。使うとスコアは少し下がります。</li><li>気になったことを自由に聞くと「エピソード」が起きて、結末が変わることも。</li><li>赤い字は大事な手がかり。</li></ol>') + metersHelp() + T('<h4>📮 感想・お問い合わせ</h4><p>') + mailLink() + '</p>');
   };
 
   // ---------- オープニング ----------
   var OPENING = [
-    { scene: 'space', text: '銀河のはずれに浮かぶ、宇宙ステーション「ハルモニア」。' },
-    { scene: 'space', text: 'いくつもの星から、旅人や商人や、ちょっと変わった住人たちが集まる場所。' },
-    { scene: 'near', text: 'その片すみに、小さな診療所がある。' },
-    { scene: 'room', text: 'あなたは、ここでただひとりの——\n宇宙の、こころのカウンセラー。' },
-    { scene: 'room', text: '種族も、星も、ことばもちがう患者たちが、今日も悩みを抱えて来院する。' },
-    { scene: 'room', text: 'けれど彼らは、本当の悩みを心の奥に隠している。' },
-    { scene: 'room', text: '話を聞き、カルテを読み、隠された真実を見つけ出す。\nそして、そっと背中を押す。' },
-    { scene: 'room', text: 'それが、あなたの仕事だ。' },
-    { scene: 'room', who: 'nurse', text: 'おはようございます、先生！ 今日も予約が入っていますよ。' },
-    { scene: 'room', who: 'nurse', text: '会話の💭のところで、先生の言葉で質問してくださいね。さあ、診察をはじめましょう！' }
+    { scene: 'space', text: T('銀河のはずれに浮かぶ、宇宙ステーション「ハルモニア」。') },
+    { scene: 'space', text: T('いくつもの星から、旅人や商人や、ちょっと変わった住人たちが集まる場所。') },
+    { scene: 'near', text: T('その片すみに、小さな診療所がある。') },
+    { scene: 'room', text: T('あなたは、ここでただひとりの——\n宇宙の、こころのカウンセラー。') },
+    { scene: 'room', text: T('種族も、星も、ことばもちがう患者たちが、今日も悩みを抱えて来院する。') },
+    { scene: 'room', text: T('けれど彼らは、本当の悩みを心の奥に隠している。') },
+    { scene: 'room', text: T('話を聞き、カルテを読み、隠された真実を見つけ出す。\nそして、そっと背中を押す。') },
+    { scene: 'room', text: T('それが、あなたの仕事だ。') },
+    { scene: 'room', who: 'nurse', text: T('おはようございます、先生！ 今日も予約が入っていますよ。') },
+    { scene: 'room', who: 'nurse', text: T('会話の💭のところで、先生の言葉で質問してくださいね。さあ、診察をはじめましょう！') }
   ];
   var opIdx = 0, opStart = 0, opTyping = null;
   function startOpening() { opIdx = 0; show('scr-opening'); showOp(); }
@@ -414,27 +417,27 @@
   // ---------- 開放画面（課金ゲート。Play版だけ） ----------
   function openPaywall(after) {
     var rest = PATIENTS.length - Paywall.free;
-    openModal('<div class="result paywall"><h3>🔓 続きの患者さんを開放</h3>' +
-      '<div class="res-art"><img src="img/group.webp?v=' + (window.V || '') + '" alt="診療所のみんな"></div>' +
-      '<p class="warm">' + PATIENTS.slice(Paywall.free).map(function (q) { return esc(q.name); }).join('、') + '…… <b>あと' + rest + '人の患者さんが、先生を待っています。</b></p>' +
-      '<p class="big">' + Paywall.price + '（税込）・買い切り</p>' +
-      '<p class="fb-row"><button class="btn" id="pw-buy">' + Paywall.price + 'で開放する</button></p>' +
+    openModal(T('<div class="result paywall"><h3>🔓 続きの患者さんを開放</h3>') +
+      '<div class="res-art"><img src="img/group.webp?v=' + (window.V || '') + T('" alt="診療所のみんな"></div>') +
+      '<p class="warm">' + PATIENTS.slice(Paywall.free).map(function (q) { return esc(q.name); }).join('、') + T('…… <b>あと') + rest + T('人の患者さんが、先生を待っています。</b></p>') +
+      '<p class="big">' + Paywall.price + T('（税込）・買い切り</p>') +
+      '<p class="fb-row"><button class="btn" id="pw-buy">' + Paywall.price + T('で開放する</button></p>') +
       '<p id="pw-msg" class="small"></p>' +
-      '<ul class="pw-points"><li>一度買えば、残りの患者さん' + rest + '人が全員開きます</li><li>追加の支払い・広告・月額料金はありません</li><li>機種変更のときは「購入を復元」で戻せます</li></ul>' +
-      '<p>ここまで遊んでくれてありがとうございます！<br>' + (Paywall.free + 1) + '人目〜' + PATIENTS.length + '人目の患者さん（' + rest + '人）の悩みを聞くには、開放が必要です。</p>' +
-      '<p class="fb-row"><button class="btn ghost" id="pw-restore">購入を復元</button></p></div>', 'あとで', after);
+      T('<ul class="pw-points"><li>一度買えば、残りの患者さん') + rest + T('人が全員開きます</li><li>追加の支払い・広告・月額料金はありません</li><li>機種変更のときは「購入を復元」で戻せます</li></ul>') +
+      T('<p>ここまで遊んでくれてありがとうございます！<br>') + (Paywall.free + 1) + T('人目〜') + PATIENTS.length + T('人目の患者さん（') + rest + T('人）の悩みを聞くには、開放が必要です。</p>') +
+      T('<p class="fb-row"><button class="btn ghost" id="pw-restore">購入を復元</button></p></div>'), T('あとで'), after);
     function done(ok, failMsg) {
       if (ok) {
-        $('modal-body').innerHTML = '<div class="result"><h3>開放しました！</h3><p>' + (Paywall.free + 1) + '人目からの患者さんが、予約リストに入りました。</p></div>';
+        $('modal-body').innerHTML = T('<div class="result"><h3>開放しました！</h3><p>') + (Paywall.free + 1) + T('人目からの患者さんが、予約リストに入りました。</p></div>');
       } else { $('pw-msg').textContent = failMsg; $('pw-buy').disabled = false; $('pw-restore').disabled = false; }
     }
     $('pw-buy').onclick = function () {
       $('pw-buy').disabled = true; $('pw-restore').disabled = true;
-      Paywall.buy().then(function (ok) { done(ok, '購入は完了していません。'); }, function () { done(false, 'うまく購入できませんでした。少し時間をおいて、もう一度お願いします。'); });
+      Paywall.buy().then(function (ok) { done(ok, T('購入は完了していません。')); }, function () { done(false, T('うまく購入できませんでした。少し時間をおいて、もう一度お願いします。')); });
     };
     $('pw-restore').onclick = function () {
       $('pw-buy').disabled = true; $('pw-restore').disabled = true;
-      Paywall.restore().then(function (ok) { done(ok, '購入の記録が見つかりませんでした。'); }, function () { done(false, '復元できませんでした。通信できる場所でもう一度お願いします。'); });
+      Paywall.restore().then(function (ok) { done(ok, T('購入の記録が見つかりませんでした。')); }, function () { done(false, T('復元できませんでした。通信できる場所でもう一度お願いします。')); });
     };
   }
   var listRetry = 0;
@@ -446,15 +449,15 @@
       var cv = document.createElement('canvas'); cv.width = 96; cv.height = 96;
       if (!Pixel.portrait(cv.getContext('2d'), p.sprite, !open)) allReady = false; // 患者ごとの顔（予約前はシルエット）
       li.appendChild(cv);
-      var chief = p.karte.filter(function (k) { return k[0] === '主訴'; })[0][1];
+      var chief = (p.karte.filter(function (k) { return k[0] === '主訴' || /complaint/i.test(k[0]); })[0] || ['', ''])[1];
       var info = document.createElement('div'); info.className = 'info';
       info.innerHTML = open
-        ? '<b>' + esc(p.name) + '</b>（' + esc(p.species) + '）<br>「' + esc(chief) + '」<br><span class="stars">' + '★'.repeat(p.difficulty) + '☆'.repeat(3 - p.difficulty) + '</span>'
+        ? '<b>' + esc(p.name) + '</b>' + (LANG === 'en' ? ' (' + esc(p.species) + ')<br>“' + esc(chief) + '”<br>' : '（' + esc(p.species) + '）<br>「' + esc(chief) + '」<br>') + '<span class="stars">' + '★'.repeat(p.difficulty) + '☆'.repeat(3 - p.difficulty) + '</span>'
         : Paywall.locked(i)
-          ? '<b>？？？</b><br>🔒 ' + Paywall.price + '（買い切り）で' + (Paywall.free + 1) + '人目以降が全員開きます'
-          : '<b>？？？</b><br>前の患者の悩みを解決すると予約が入ります';
+          ? '<b>？？？</b><br>🔒 ' + Paywall.price + T('（買い切り）で') + (Paywall.free + 1) + T('人目以降が全員開きます')
+          : T('<b>？？？</b><br>前の患者の悩みを解決すると予約が入ります');
       li.appendChild(info);
-      if (save.cleared[p.id]) { var s = document.createElement('span'); s.className = 'stamp'; s.textContent = '解決' + (save.stars[p.id] ? ' ' + '★'.repeat(save.stars[p.id]) : ''); li.appendChild(s); }
+      if (save.cleared[p.id]) { var s = document.createElement('span'); s.className = 'stamp'; s.textContent = T('解決') + (save.stars[p.id] ? ' ' + '★'.repeat(save.stars[p.id]) : ''); li.appendChild(s); }
       if (open) li.onclick = function () { music(); startSession(p); };
       else if (Paywall.locked(i)) li.onclick = function () { openPaywall(function () { buildList(); }); };
       ul.appendChild(li);
@@ -482,18 +485,18 @@
     $('d-text').textContent = ''; $('d-name').textContent = '';
     if (!save.tutorial) {
       save.tutorial = true; store();
-      setTimeout(function () { openModal(tutorialHtml(), 'はじめる', function () { setTimeout(advance, 300); }); }, 400);
+      setTimeout(function () { openModal(tutorialHtml(), T('はじめる'), function () { setTimeout(advance, 300); }); }, 400);
     } else setTimeout(advance, 500);
   }
   function tutorialHtml() {
-    return '<h3>はじめての診察</h3><ol class="tut">' +
-      '<li><span class="ti">👆</span><span>会話は<b>タップ</b>で進みます。</span></li>' +
-      '<li><span class="ti">💭</span><span>💭が出たら、聞きたいことを<b>下の入力欄</b>に書いて「送信」。<br><b>文字を打たなくても大丈夫。</b>入力欄の上の<b>候補ボタン</b>をタップするだけで、さいごまで遊べます。</span></li>' +
-      '<li><span class="ti">❤️</span><span>上の<b>♥信頼度</b>は、やさしい言葉で上がります。<b>💢怒り</b>が満タンになると、患者は帰ってしまいます。</span></li>' +
-      '<li><span class="ti">📋</span><span><b>赤い字</b>は大事な手がかり。📋カルテにたまります。気になる持ち物などを聞くと<b>✦エピソード</b>が起き、結末が変わります。</span></li>' +
-      '<li><span class="ti">⏱</span><span>1人の診察は<b>10分</b>まで。時間が来ると患者は帰ってしまいます（右上に残り時間。文字を入力している間は止まります）。タイトル画面の「⚙ 設定」で、時間なし・文字の速さ・案内なし（推理モード）を選べます。</span></li>' +
-      '<li><span class="ti">💡</span><span>困ったら<b>💡ヒント</b>。使えるのは<b>1回だけ</b>です。</span></li></ol>' +
-      '<p class="tut-note"><b>字が小さいときは</b>、タイトル画面の「🔠 文字」か「⚙ 設定」で大きくできます。</p>';
+    return T('<h3>はじめての診察</h3><ol class="tut">') +
+      T('<li><span class="ti">👆</span><span>会話は<b>タップ</b>で進みます。</span></li>') +
+      T('<li><span class="ti">💭</span><span>💭が出たら、聞きたいことを<b>下の入力欄</b>に書いて「送信」。<br><b>文字を打たなくても大丈夫。</b>入力欄の上の<b>候補ボタン</b>をタップするだけで、さいごまで遊べます。</span></li>') +
+      T('<li><span class="ti">❤️</span><span>上の<b>♥信頼度</b>は、やさしい言葉で上がります。<b>💢怒り</b>が満タンになると、患者は帰ってしまいます。</span></li>') +
+      T('<li><span class="ti">📋</span><span><b>赤い字</b>は大事な手がかり。📋カルテにたまります。気になる持ち物などを聞くと<b>✦エピソード</b>が起き、結末が変わります。</span></li>') +
+      T('<li><span class="ti">⏱</span><span>1人の診察は<b>10分</b>まで。時間が来ると患者は帰ってしまいます（右上に残り時間。文字を入力している間は止まります）。タイトル画面の「⚙ 設定」で、時間なし・文字の速さ・案内なし（推理モード）を選べます。</span></li>') +
+      T('<li><span class="ti">💡</span><span>困ったら<b>💡ヒント</b>。使えるのは<b>1回だけ</b>です。</span></li></ol>') +
+      T('<p class="tut-note"><b>字が小さいときは</b>、タイトル画面の「🔠 文字」か「⚙ 設定」で大きくできます。</p>');
   }
 
   // 台本を入力待ちまで進める（あなたの声かけ say も、AIが患者の返事を作る）
@@ -544,8 +547,8 @@
   function waitReply(promise, cb) {
     var t0 = Date.now(), dots = 0, timer = null, w = $('d-wait');
     var show = setTimeout(function () {
-      w.hidden = false; w.textContent = P.name + 'が考えています…';
-      timer = setInterval(function () { dots = (dots + 1) % 3; w.textContent = P.name + 'が考えています' + '…'.repeat(dots + 1); }, 450);
+      w.hidden = false; w.textContent = P.name + T('が考えています…');
+      timer = setInterval(function () { dots = (dots + 1) % 3; w.textContent = P.name + T('が考えています') + '…'.repeat(dots + 1); }, 450);
     }, 400);
     promise.then(function (res) {
       setTimeout(function () {
@@ -561,17 +564,17 @@
     var type = s ? s.type : null;
     bar.className = 'inputbar' + (s ? ' wait' : '') + (type === 'truth' ? ' diagnose' : type === 'counsel' ? ' counsel' : '');
     inp.disabled = !s; $('btn-send').disabled = !s; $('btn-hint').disabled = !s || hintUsed();
-    inp.placeholder = !s ? '（会話を聞いています…）' : type === 'truth' ? 'あなたが隠しているのは…' : type === 'counsel' ? 'さいごに声をかける…' : (G && G.noGuide ? '質問を入力…' : '質問を入力（↑の候補をタップでもOK）');
+    inp.placeholder = !s ? T('（会話を聞いています…）') : type === 'truth' ? T('あなたが隠しているのは…') : type === 'counsel' ? T('さいごに声をかける…') : (G && G.noGuide ? T('質問を入力…') : T('質問を入力（↑の候補をタップでもOK）'));
     renderChips(s);
     tag.className = 'phase-tag' + (type === 'counsel' ? ' counsel' : '');
-    tag.textContent = type === 'truth' ? '🔍 真実をつげる' : type === 'counsel' ? '💗 背中を押す言葉をかけよう' : '';
+    tag.textContent = type === 'truth' ? T('🔍 真実をつげる') : type === 'counsel' ? T('💗 背中を押す言葉をかけよう') : '';
   }
 
   // ---------- 候補ボタン（文字を打たなくても遊べるように） ----------
   // 質問の場面：赤い字の言葉について聞く／ふつうの聞き方。タップでそのまま送る
   // 真実・背中を押す場面：赤い字の言葉を入力欄に足す（文は自分で仕上げる）
-  var ASK_CHIPS = ['くわしく教えてください', 'いつからですか？', 'それは、つらかったですね', 'ほかに気になっていることは？', 'ふだんの毎日はどうですか？', 'だれかに話せていますか？'];
-  var COUNSEL_CHIPS = ['ひとりで抱えなくていいんですよ', '本当の気持ちを、伝えてみませんか？', 'いっしょに方法を考えましょう'];
+  var ASK_CHIPS = [T('くわしく教えてください'), T('いつからですか？'), T('それは、つらかったですね'), T('ほかに気になっていることは？'), T('ふだんの毎日はどうですか？'), T('だれかに話せていますか？')];
+  var COUNSEL_CHIPS = [T('ひとりで抱えなくていいんですよ'), T('本当の気持ちを、伝えてみませんか？'), T('いっしょに方法を考えましょう')];
   function chip(label, cls, fn) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (cls ? ' ' + cls : ''); b.textContent = label;
     b.onclick = function (e) { e.preventDefault(); if (busy || !waiting) return; fn(); };
@@ -589,8 +592,8 @@
     if (s.type === 'ask') {
       if (s.example && (P.difficulty || 1) <= 1) box.appendChild(chip(s.example, 'rec', send(s.example, function () {})));
       freshWords().slice(0, 1).forEach(function (w) {
-        var t = '「' + w + '」について、もう少し教えてください。';
-        box.appendChild(chip('「' + w + '」って？', 'word', send(t, function () { G.usedWords[w] = true; })));
+        var t = T('「') + w + T('」について、もう少し教えてください。');
+        box.appendChild(chip(T('「') + w + T('」って？'), 'word', send(t, function () { G.usedWords[w] = true; })));
       });
       ASK_CHIPS.filter(function (c) { return !G.usedChips[c]; }).slice(0, 2).forEach(function (c) {
         box.appendChild(chip(c, '', send(c, function () { G.usedChips[c] = true; })));
@@ -630,9 +633,9 @@
     el.classList.toggle('danger', a >= Engine.MAX_ANGER - 1 && ST.phase !== 'left');
     el.classList.remove('up'); void el.offsetWidth;
     if (delta > 0) { el.classList.add('up'); Pixel.fx('angry'); BGM.sfx('anger'); }
-    if (delta > 0 && a === Engine.MAX_ANGER - 1) toast('💢 ' + P.name + 'は、かなりイライラしている…！');
-    else if (delta > 0) toast('💢 ' + P.name + 'は、むっとしたようだ');
-    else if (delta < 0) toast('😌 ' + P.name + 'は、少し落ちついたようだ');
+    if (delta > 0 && a === Engine.MAX_ANGER - 1) toast('💢 ' + P.name + T('は、かなりイライラしている…！'));
+    else if (delta > 0) toast('💢 ' + P.name + T('は、むっとしたようだ'));
+    else if (delta < 0) toast('😌 ' + P.name + T('は、少し落ちついたようだ'));
   }
   function updateBadge() { var b = $('karte-badge'); b.textContent = newClues; b.classList.toggle('on', newClues > 0); }
 
@@ -647,7 +650,7 @@
     if ((ST.anger || 0) !== lastAnger) { renderAnger((ST.anger || 0) - lastAnger); lastAnger = ST.anger || 0; }
     if (ST.clues.length > knownClues) {
       newClues += ST.clues.length - knownClues; knownClues = ST.clues.length; updateBadge();
-      toast('📋 カルテに追記：' + ST.clues[ST.clues.length - 1]);
+      toast(T('📋 カルテに追記：') + ST.clues[ST.clues.length - 1]);
       pikiin();
     }
   }
@@ -681,8 +684,8 @@
     if (scene.companion) scene.companion.talk = who === 'c';
     if (who === 'c' && curLine.cface && scene.companion) scene.companion.face = curLine.cface;
     if (who === 'c') dlg.className = 'dialog p';
-    $('d-name').textContent = who === 'c' ? (curLine.name || '') : who === 'p' ? P.name : who === 'nurse' ? '看護師ミケ' : who === 'me' ? 'あなた'
-      : who === 'think' ? (wt === 'truth' ? '💭 真実は…？' : wt === 'counsel' ? '💭 どう声をかける？' : '💭 なにを聞こう？') : '';
+    $('d-name').textContent = who === 'c' ? (curLine.name || '') : who === 'p' ? P.name : who === 'nurse' ? T('看護師ミケ') : who === 'me' ? T('あなた')
+      : who === 'think' ? (wt === 'truth' ? T('💭 真実は…？') : wt === 'counsel' ? T('💭 どう声をかける？') : T('💭 なにを聞こう？')) : '';
     if (who === 'p') {
       var face = curLine.face || scene.expr;
       // あなたの言葉への反応や、表情が変わったときにエフェクト
@@ -694,7 +697,7 @@
     if ((who === 'p' || who === 'narr') && curLine.text.indexOf('【') >= 0) { pikiin(); noteWords(curLine.text); }
     if (who === 'nurse') nurseMood = curLine.mood || moodOf(curLine.text);
     log.push({ who: who, text: curLine.text, name: curLine.name });
-    if (curLine.episode) { toast('✦ エピソード発見！ 結末が変わるかも…'); BGM.sfx('episode'); }
+    if (curLine.episode) { toast(T('✦ エピソード発見！ 結末が変わるかも…')); BGM.sfx('episode'); }
     var text = curLine.text, plain = text.replace(/[【】]/g, ''), i = 0, el = $('d-text');
     el.textContent = '';
     scene.talk = who === 'p';
@@ -756,7 +759,7 @@
   // 長く書いたときだけ、残りの文字数を出す
   function updateCount() {
     var inp = $('inp'), c = $('inp-count'), left = inp.maxLength - inp.value.length;
-    c.hidden = inp.value.length < 100; c.textContent = 'あと' + left + '文字'; c.classList.toggle('low', left <= 15);
+    c.hidden = inp.value.length < 100; c.textContent = T('あと') + left + T('文字'); c.classList.toggle('low', left <= 15);
   }
   $('inp').addEventListener('input', updateCount);
   $('inp').addEventListener('focus', function () { setTimeout(fitHeight, 300); });
@@ -767,25 +770,25 @@
     BGM.sfx('fail');
     setInput(null); scene.fade = -0.03; $('inp').blur();
     setTimeout(function () {
-      openModal('<div class="result gameover"><h3>GAME OVER</h3><p class="big">💢 ' + esc(P.name) + 'は怒って帰ってしまった…</p><p>怒りメーターが満タンになってしまった。<br>相手が嫌がる言い方をしていなかったか、思い出してみよう。</p></div>' + leaveButtons() + fbButton(), 'もう一度', function () { startSession(P); });
+      openModal('<div class="result gameover"><h3>GAME OVER</h3><p class="big">💢 ' + esc(P.name) + T('は怒って帰ってしまった…</p><p>怒りメーターが満タンになってしまった。<br>相手が嫌がる言い方をしていなかったか、思い出してみよう。</p></div>') + leaveButtons() + fbButton(), T('もう一度'), function () { startSession(P); });
       hookLeave();
-      var p = P; hookFeedback({ where: '診察', patient: p.name, result: '怒って帰った', after: function () { startSession(p); } });
+      var p = P; hookFeedback({ where: T('診察'), patient: p.name, result: T('怒って帰った'), after: function () { startSession(p); } });
     }, 900);
   }
   // 見のがしたエピソードの手がかり（答えそのものは言わず、聞く方向だけ）
   var EP_HINT = {
-    'pururu.work': 'プルルのお仕事のことを聞いてみよう',
-    'pururu.message': '♥2つ以上で、鳴っていた通信機のことを聞いてみよう',
-    'lumie.rule': '♥3つ以上で、里の決まりや言い伝えのことを聞いてみよう',
-    'lumie.gift': '♥3つ以上で、町で出会った人の話のあと、大切に持っている物のことを聞いてみよう',
-    'gald.drawing': '♥2つ以上で、ガルドが大事そうに持っている物のことを聞いてみよう',
-    'gald.wife': '♥3つ以上で、ガルドの奥さんのことを聞いてみよう',
-    'konoha.photo': '♥2つ以上で、通信機の待ち受け写真のことを聞いてみよう',
-    'konoha.boss': '♥3つ以上で、夜のお仕事の話のあと、お店の店長のことを聞いてみよう',
-    'mii.misanga': '♥2つ以上で、手首につけている物のことを聞いてみよう',
-    'mii.letter': '♥3つ以上で、リュックにしまってある物のことを聞いてみよう',
-    'noa.spanner': '♥2つ以上で、ノアの工具のことを聞いてみよう',
-    'noa.musicbox': '♥3つ以上で、歌の話のあと、オルゴールのことを聞いてみよう'
+    'pururu.work': T('プルルのお仕事のことを聞いてみよう'),
+    'pururu.message': T('♥2つ以上で、鳴っていた通信機のことを聞いてみよう'),
+    'lumie.rule': T('♥3つ以上で、里の決まりや言い伝えのことを聞いてみよう'),
+    'lumie.gift': T('♥3つ以上で、町で出会った人の話のあと、大切に持っている物のことを聞いてみよう'),
+    'gald.drawing': T('♥2つ以上で、ガルドが大事そうに持っている物のことを聞いてみよう'),
+    'gald.wife': T('♥3つ以上で、ガルドの奥さんのことを聞いてみよう'),
+    'konoha.photo': T('♥2つ以上で、通信機の待ち受け写真のことを聞いてみよう'),
+    'konoha.boss': T('♥3つ以上で、夜のお仕事の話のあと、お店の店長のことを聞いてみよう'),
+    'mii.misanga': T('♥2つ以上で、手首につけている物のことを聞いてみよう'),
+    'mii.letter': T('♥3つ以上で、リュックにしまってある物のことを聞いてみよう'),
+    'noa.spanner': T('♥2つ以上で、ノアの工具のことを聞いてみよう'),
+    'noa.musicbox': T('♥3つ以上で、歌の話のあと、オルゴールのことを聞いてみよう')
   };
   // 結果画面の絵（★★★なら結末の1枚絵、それ以外は笑顔の患者さん）
   function resultArt() {
@@ -801,18 +804,18 @@
   // 結果画面のはじめに出す、温かいひとこと（点数のかわりに）
   function warmWords() {
     var r = Engine.route(P, ST), n = P.name;
-    var a = ST.trust >= 5 ? n + 'の心に、まっすぐ寄り添えました。' : ST.trust >= 3 ? n + 'の気持ちに、やさしく寄り添えました。' : n + 'の話に、さいごまで耳をかたむけました。';
-    var b = r.found >= r.total && r.total ? 'たくさんの思い出を聞かせてもらえましたね。' : r.found ? '大切な思い出も、ひとつ聞かせてもらえました。' : 'また話したくなったら、いつでもここへ。';
-    return a + b;
+    var a = ST.trust >= 5 ? n + T('の心に、まっすぐ寄り添えました。') : ST.trust >= 3 ? n + T('の気持ちに、やさしく寄り添えました。') : n + T('の話に、さいごまで耳をかたむけました。');
+    var b = r.found >= r.total && r.total ? T('たくさんの思い出を聞かせてもらえましたね。') : r.found ? T('大切な思い出も、ひとつ聞かせてもらえました。') : T('また話したくなったら、いつでもここへ。');
+    return a + (LANG === 'en' ? ' ' : '') + b;
   }
   function routeHtml() {
     var r = Engine.route(P, ST), stars = r.key === 'best' ? '★★★' : r.key === 'good' ? '★★☆' : '★☆☆';
-    var more = r.found < r.total ? '<br><small>ちがう質問をすると、べつの結末が見られるかも…</small>' : '<br><small>すべてのエピソードを見つけた！</small>';
+    var more = r.found < r.total ? T('<br><small>ちがう質問をすると、べつの結末が見られるかも…</small>') : T('<br><small>すべてのエピソードを見つけた！</small>');
     var missed = P.topics.filter(function (t) { return t.episode && !ST.seen[t.id]; }).map(function (t) {
-      return '<li>？？？ … ' + esc(EP_HINT[P.id + '.' + t.id] || '気になる持ち物や、話に出てきたものについて聞いてみよう') + '</li>';
+      return '<li>？？？ … ' + esc(EP_HINT[P.id + '.' + t.id] || T('気になる持ち物や、話に出てきたものについて聞いてみよう')) + '</li>';
     });
-    var miss = missed.length ? '<div class="missed"><b>💡 見のがしたエピソードの手がかり</b><ul style="margin:4px 0 0;padding-left:1.2em">' + missed.join('') + '</ul></div>' : '';
-    return '<p class="route">' + stars + ' エンディング「' + esc(r.name) + '」<br>見つけたエピソード：' + r.found + ' / ' + r.total + more + '</p>' + miss;
+    var miss = missed.length ? T('<div class="missed"><b>💡 見のがしたエピソードの手がかり</b><ul style="margin:4px 0 0;padding-left:1.2em">') + missed.join('') + '</ul></div>' : '';
+    return '<p class="route">' + stars + T(' エンディング「') + esc(r.name) + T('」<br>見つけたエピソード：') + r.found + ' / ' + r.total + more + '</p>' + miss;
   }
   function finish() {
     timer.on = false;
@@ -825,20 +828,20 @@
     save.stars[P.id] = Math.max(save.stars[P.id] || 0, rk); store();
     var total = P.topics.filter(function (t) { return t.clue; }).length;
     var sc = scoreOf(P, ST, G), isBest = record(P, sc), pp = P;
-    var scoreHtml = '<details class="score-wrap"><summary>📊 スコアを見る' + (isBest ? '（自己ベスト！）' : '') + '</summary><div class="score"><span class="rank r' + sc.rank + '">' + sc.rank + '</span><b>' + sc.total + '</b> 点' + (isBest ? ' <em>自己ベスト！</em>' : '') +
-      '<table>' + sc.parts.map(function (x) { return '<tr><td>' + esc(x[0]) + '</td><td>' + (x[1] >= 0 ? '+' : '') + x[1] + '</td></tr>'; }).join('') + '</table><p class="score-clues">集めた手がかり：' + ST.clues.length + ' / ' + total + '</p></div></details>';
+    var scoreHtml = T('<details class="score-wrap"><summary>📊 スコアを見る') + (isBest ? T('（自己ベスト！）') : '') + '</summary><div class="score"><span class="rank r' + sc.rank + '">' + sc.rank + '</span><b>' + sc.total + T('</b> 点') + (isBest ? T(' <em>自己ベスト！</em>') : '') +
+      '<table>' + sc.parts.map(function (x) { return '<tr><td>' + esc(x[0]) + '</td><td>' + (x[1] >= 0 ? '+' : '') + x[1] + '</td></tr>'; }).join('') + T('</table><p class="score-clues">集めた手がかり：') + ST.clues.length + ' / ' + total + '</p></div></details>';
     setTimeout(function () {
       var idx = PATIENTS.indexOf(P), gate = idx + 1 < PATIENTS.length && Paywall.locked(idx + 1);
-      var next = idx + 1 < PATIENTS.length ? (gate ? '<p>次の患者さんから予約を開放できます！</p>' : '<p>あたらしい予約が入りました！</p>') : '<p>本日の予約はすべて終わりました。おつかれさまでした！</p>';
-      openModal('<div class="result"><h3>カウンセリング成功！</h3>' + resultArt() + '<p class="big">' + esc(P.name) + 'の悩みが晴れた</p>' + '<p class="warm">' + esc(warmWords()) + '</p>' +
-        '<p class="fb-row"><button class="btn" id="btn-retry">🔁 もう一度診察する</button> <button class="btn" id="btn-share">📣 シェアする</button></p>' + routeHtml() +
+      var next = idx + 1 < PATIENTS.length ? (gate ? T('<p>次の患者さんから予約を開放できます！</p>') : T('<p>あたらしい予約が入りました！</p>')) : T('<p>本日の予約はすべて終わりました。おつかれさまでした！</p>');
+      openModal(T('<div class="result"><h3>カウンセリング成功！</h3>') + resultArt() + '<p class="big">' + esc(P.name) + T('の悩みが晴れた</p>') + '<p class="warm">' + esc(warmWords()) + '</p>' +
+        T('<p class="fb-row"><button class="btn" id="btn-retry">🔁 もう一度診察する</button> <button class="btn" id="btn-share">📣 シェアする</button></p>') + routeHtml() +
         scoreHtml + next + '</div>' + fbButton(),
-        '予約リストへ', function () {
+        T('予約リストへ'), function () {
           buildList(); show('scr-select');
           if (gate) setTimeout(function () { openPaywall(function () { buildList(); }); }, 300); // 2人目をクリアしたら開放画面
         });
       var rt = Engine.route(P, ST);
-      hookFeedback({ where: '診察', patient: P.name, result: 'クリア ' + rt.key + '「' + rt.name + '」 ' + sc.total + '点', after: function () { buildList(); show('scr-select'); } });
+      hookFeedback({ where: T('診察'), patient: P.name, result: T('クリア ') + rt.key + T('「') + rt.name + '」 ' + sc.total + T('点'), after: function () { buildList(); show('scr-select'); } });
       $('btn-share').onclick = function () { shareResult(pp, sc, function () { buildList(); show('scr-select'); }); };
       // 見のがしたエピソードを取りに、同じ患者さんをもう一度（記録とクリアはそのまま残る）
       $('btn-retry').onclick = function () { $('modal').classList.remove('open'); modalOnClose = null; startSession(pp); };
@@ -849,26 +852,26 @@
     BGM.sfx('open');
     var rows = P.karte.map(function (k) { return '<tr><th>' + esc(k[0]) + '</th><td>' + esc(k[1]) + '</td></tr>'; }).join('');
     var n = ST.clues.length, start = n - newClues;
-    var clues = n ? ST.clues.map(function (c, i) { return '<li class="' + (i >= start ? 'new' : '') + '">' + esc(c) + '</li>'; }).join('') : '<li>まだ手がかりはない。話を聞いて集めよう。</li>';
-    var ep = Story.episodeCount(G), epHtml = '<h4>✦ エピソード ' + ep.found.length + ' / ' + ep.total + '</h4><ul class="eps">' +
+    var clues = n ? ST.clues.map(function (c, i) { return '<li class="' + (i >= start ? 'new' : '') + '">' + esc(c) + '</li>'; }).join('') : T('<li>まだ手がかりはない。話を聞いて集めよう。</li>');
+    var ep = Story.episodeCount(G), epHtml = T('<h4>✦ エピソード ') + ep.found.length + ' / ' + ep.total + '</h4><ul class="eps">' +
       ep.found.map(function (t) { return '<li class="got">✦ ' + esc(t) + '</li>'; }).join('') +
       new Array(ep.total - ep.found.length + 1).join('<li>？？？</li>') + '</ul>' +
-      (ep.found.length < ep.total ? '<p class="ep-tip">持ち物や、話に出てきた気になるものについて聞くと見つかるかも。見つけた数で結末が変わります。</p>' : '');
-    openModal('<h3>📋 カルテ</h3><table class="karte">' + rows + '</table><h4>聞き出した手がかり</h4><ul class="clues">' + clues + '</ul>' + epHtml);
+      (ep.found.length < ep.total ? T('<p class="ep-tip">持ち物や、話に出てきた気になるものについて聞くと見つかるかも。見つけた数で結末が変わります。</p>') : '');
+    openModal(T('<h3>📋 カルテ</h3><table class="karte">') + rows + T('</table><h4>聞き出した手がかり</h4><ul class="clues">') + clues + '</ul>' + epHtml);
     newClues = 0; updateBadge();
   };
   $('btn-log').onclick = function () {
     BGM.sfx('open');
     var h = log.filter(function (l) { return l.who !== 'think'; }).map(function (l) {
-      var name = l.who === 'me' ? 'あなた' : l.who === 'p' ? P.name : l.who === 'nurse' ? 'ミケ' : l.who === 'c' ? (l.name || '') : '';
+      var name = l.who === 'me' ? T('あなた') : l.who === 'p' ? P.name : l.who === 'nurse' ? T('ミケ') : l.who === 'c' ? (l.name || '') : '';
       return '<p class="' + l.who + '">' + (name ? '<b>' + esc(name) + '</b>：' : '') + rich(l.text) + '</p>';
     }).join('');
-    openModal('<h3>💬 会話ログ</h3><div class="log">' + (h || '<p>まだ会話はありません</p>') + '</div>');
+    openModal(T('<h3>💬 会話ログ</h3><div class="log">') + (h || T('<p>まだ会話はありません</p>')) + '</div>');
     setTimeout(function () { var b = $('modal-body'); b.scrollTop = b.scrollHeight; }, 0);
   };
   $('btn-quit').onclick = function () {
     if (ST && ST.phase === 'done') { buildList(); show('scr-select'); return; }
-    openModal('<h3>診察を中断する？</h3><p>ここまでの会話は消えてしまいます。</p><button class="btn" id="btn-quit-yes" style="width:100%">中断して予約リストへ</button>', '続ける');
+    openModal(T('<h3>診察を中断する？</h3><p>ここまでの会話は消えてしまいます。</p><button class="btn" id="btn-quit-yes" style="width:100%">中断して予約リストへ</button>'), T('続ける'));
     $('btn-quit-yes').onclick = function () { $('modal').classList.remove('open'); modalOnClose = null; clearInterval(typing); queue = []; busy = false; buildList(); show('scr-select'); };
   };
 

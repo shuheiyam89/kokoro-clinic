@@ -10,7 +10,7 @@ var Story = (function () {
     g.p.topics.forEach(function (tp) {
       if (!tp.episode || !g.st.seen[tp.id] || g.epDone[tp.id]) return;
       g.epDone[tp.id] = true;
-      out.push({ who: 'narr', text: '✦ エピソード「' + tp.episode.title + '」', episode: tp.episode.title, item: tp.episode.item });
+      out.push({ who: 'narr', text: T('✦ エピソード「') + tp.episode.title + '」', episode: tp.episode.title, item: tp.episode.item });
       out = out.concat(tp.episode.scene);
     });
     return out;
@@ -62,7 +62,7 @@ var Story = (function () {
     return null;
   }
   // 同じせりふのくり返しをさける（聞き方がずれたときに、同じ返事が何度も出ないように）
-  var DEFLECT = ['（小さくうなずいた）', '…はい。（少し表情がやわらいだ）', 'えっと…。（言葉をさがしながら、こちらを見ている）', '……ありがとうございます。'];
+  var DEFLECT = [T('（小さくうなずいた）'), T('…はい。（少し表情がやわらいだ）'), T('えっと…。（言葉をさがしながら、こちらを見ている）'), T('……ありがとうございます。')];
   function noRepeat(g, lines) {
     g.said = g.said || {}; g.deflect = g.deflect || 0;
     return lines.map(function (l) {
@@ -98,7 +98,7 @@ var Story = (function () {
   // プルル（最初の患者）だけは練習なので、自動でヒントを出す。リュミエ以降はヒントボタンを押したときだけ
   // 推理モード（案内なし）では、助手が代わりに聞く・ヒントを出すことはしない
   function autoHint(g) { return !g.noGuide && (g.p.difficulty || 1) <= 1; }
-  var THINK = ['（なにを聞いてみよう…？）', '（もう少し、話を聞いてみよう）', '（次は、なにを聞こう…）'];
+  var THINK = [T('（なにを聞いてみよう…？）'), T('（もう少し、話を聞いてみよう）'), T('（次は、なにを聞こう…）')];
   function think(g, s) {
     if (s.type !== 'ask' || autoHint(g)) return L('think', s.prompt);
     g.thinkN = (g.thinkN || 0) + 1;
@@ -109,7 +109,7 @@ var Story = (function () {
     g.recapped = true;
     var c = g.st.clues.slice(-3);
     if (!c.length) return [];
-    return [L('think', '（手がかりがそろってきた。カルテを見かえしてみよう…）')].concat(c.map(function (x) { return L('narr', '📋 ' + x); }));
+    return [L('think', T('（手がかりがそろってきた。カルテを見かえしてみよう…）'))].concat(c.map(function (x) { return L('narr', '📋 ' + x); }));
   }
   // 外したとき。プルルは2回目でヒント、3回目で助手が代わりに聞く。リュミエ以降は何も教えない
   function miss(g, s, out) {
@@ -119,8 +119,8 @@ var Story = (function () {
       if (tp) {
         g.st.seen[tp.id] = true;
         if (tp.clue && g.st.clues.indexOf(tp.clue) < 0) g.st.clues.push(tp.clue);
-        out.push(L('narr', '（あなたの言葉に、' + g.p.name + 'は少し肩の力をぬいた）'));
-        (tp.reply || []).forEach(function (t, i) { out.push(L('p', (i ? '' : '…実は、') + t, tp.face)); });
+        out.push(L('narr', T('（あなたの言葉に、') + g.p.name + T('は少し肩の力をぬいた）')));
+        (tp.reply || []).forEach(function (t, i) { out.push(L('p', (i ? '' : T('…実は、')) + t, tp.face)); });
         out = out.concat(episodes(g));
         if (seenAll(g, s)) { g.idx++; return { lines: out, ev: { clue: tp.clue || null }, ok: true, opened: true }; }
         g.miss = 0;
@@ -128,7 +128,7 @@ var Story = (function () {
       }
     }
     if (!autoHint(g)) {
-      if (g.miss === 3 && !g.toldButton) { g.toldButton = true; out.push(L('nurse', '先生、困ったら💡ヒントを押してくださいね。')); }
+      if (g.miss === 3 && !g.toldButton) { g.toldButton = true; out.push(L('nurse', T('先生、困ったら💡ヒントを押してくださいね。'))); }
       out.push(think(g, s));
       return null;
     }
@@ -136,7 +136,7 @@ var Story = (function () {
       out.push(L('nurse', s.hint));
       out.push(L('think', s.prompt));
     } else if (g.miss >= 3) {
-      out.push(L('nurse', '先生、こんなふうに言ってみてはどうでしょう？'));
+      out.push(L('nurse', T('先生、こんなふうに言ってみてはどうでしょう？')));
       out.push(L('me', s.example));
       var r2 = exec(g, s, s.example);
       g.idx++;
@@ -151,7 +151,7 @@ var Story = (function () {
     if (!s || !s.hint) return [];
     g.hintAt = g.hintAt || {};
     var n = g.hintAt[g.idx] = (g.hintAt[g.idx] || 0) + 1;
-    if (n >= 2 && s.example) return [L('nurse', '先生、こんなふうに言ってみてはどうでしょう？「' + s.example + '」'), L('think', s.prompt)];
+    if (n >= 2 && s.example) return [L('nurse', T('先生、こんなふうに言ってみてはどうでしょう？「') + s.example + '」'), L('think', s.prompt)];
     return [L('nurse', s.hint), L('think', s.prompt)];
   }
 
@@ -182,7 +182,7 @@ var Story = (function () {
     g.bridgeFor = ns;
     return {
       next_say: ns >= 0 ? g.flow[ns].text : '',
-      pid: g.p.id, kind: kind, utterance: text,
+      pid: g.p.id, kind: kind, utterance: text, lang: (typeof LANG !== 'undefined' ? LANG : 'ja'),
       history: history, trust: g.st.trust, anger: g.st.anger || 0,
       seen: Object.keys(g.st.seen),
       goal: s && s.type === 'ask' ? s.expect : []
@@ -228,9 +228,9 @@ var Story = (function () {
         out = out.slice(0, 1).map(function (l) { return L('p', String(l.text).replace(/[【】]/g, ''), l.face); });
         ok = true; st.phase = 'counsel';
         out = out.concat(g.p.truth.success.slice(1));
-        out.push(L('nurse', '真実にたどりついた！ さいごに、どんな言葉で背中を押してあげる？'));
+        out.push(L('nurse', T('真実にたどりついた！ さいごに、どんな言葉で背中を押してあげる？')));
       } else if (res.truth === 'partial' && autoHint(g)) {
-        out.push(L('nurse', '（おしい！ だれが・何を・どうしたのか、もう少しくわしく言ってみよう）'));
+        out.push(L('nurse', T('（おしい！ だれが・何を・どうしたのか、もう少しくわしく言ってみよう）')));
       }
     } else if (s.type === 'counsel') {
       if (!res.counsel_ok && g.p.counsel.good.some(function (c) { return keyMatch(text, c.groups); })) res.counsel_ok = true;

@@ -57,12 +57,12 @@ var Engine = (function () {
     for (var i = 0; i < p.topics.length; i++) {
       var t = p.topics[i];
       if (t.hint && !st.seen[t.id] && needsOk(st, t)) {
-        if (t.minTrust && st.trust < t.minTrust) return L('nurse', 'まだ心をひらいていないみたい。まずは気持ちに寄り添う言葉をかけてみて。');
+        if (t.minTrust && st.trust < t.minTrust) return L('nurse', T('まだ心をひらいていないみたい。まずは気持ちに寄り添う言葉をかけてみて。'));
         return L('nurse', t.hint);
       }
     }
-    if (st.clues.length >= 3) return L('nurse', '手がかりはそろってきたよ。「真実をつげる」で、隠していることを言いあててみて！');
-    return L('nurse', 'カルテを見なおしてみよう。気になる言葉があるはず。');
+    if (st.clues.length >= 3) return L('nurse', T('手がかりはそろってきたよ。「真実をつげる」で、隠していることを言いあててみて！'));
+    return L('nurse', T('カルテを見なおしてみよう。気になる言葉があるはず。'));
   }
 
   // 質問する
@@ -108,7 +108,7 @@ var Engine = (function () {
       st.fallbacks = 0;
       if (tp.minTrust && st.trust < tp.minTrust) {
         out.push(L('p', pick(p.locked, st.cycle++), 'sad'));
-        if (!opts.quiet) out.push(L('nurse', '（まだ話してくれないみたい。もっと寄り添ってみよう）'));
+        if (!opts.quiet) out.push(L('nurse', T('（まだ話してくれないみたい。もっと寄り添ってみよう）')));
       } else {
         var first = !st.seen[tp.id];
         var rep = (!first && tp.again) ? tp.again : tp.reply;
@@ -141,12 +141,12 @@ var Engine = (function () {
     if (matchAll(t, p.truth.groups)) {
       st.phase = 'counsel';
       out = p.truth.success.slice();
-      out.push(L('nurse', '真実にたどりついた！ さいごに、どんな言葉で背中を押してあげる？'));
+      out.push(L('nurse', T('真実にたどりついた！ さいごに、どんな言葉で背中を押してあげる？')));
       return { lines: out, ev: ev, ok: true };
     }
     if (countMatch(t, p.truth.groups) > 0) {
       out.push(L('p', pick(p.truth.partial, st.cycle++), 'surprise'));
-      if (!opts.noHint) out.push(L('nurse', '（おしい！ だれが・何を・どうしたのか、もう少しくわしく言ってみよう）'));
+      if (!opts.noHint) out.push(L('nurse', T('（おしい！ だれが・何を・どうしたのか、もう少しくわしく言ってみよう）')));
     } else {
       if (!opts.noPenalty) changeTrust(st, -1);
       out.push(L('p', pick(p.truth.wrong, st.cycle++), 'angry'));
@@ -193,7 +193,7 @@ var Engine = (function () {
     }
     st.counselMiss = (st.counselMiss || 0) + 1;
     if (st.counselMiss >= 2 && !opts.noHint) {
-      out.push(L('nurse', '（この人が本当に望んでいることは何だろう？ 聞き出した手がかりを思い出して）'));
+      out.push(L('nurse', T('（この人が本当に望んでいることは何だろう？ 聞き出した手がかりを思い出して）')));
     }
     return { lines: out, ok: false };
   }

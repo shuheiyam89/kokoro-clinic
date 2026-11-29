@@ -1,6 +1,6 @@
 // 会話エンジンのテスト: node tests/test.js
 var fs = require('fs'), vm = require('vm'), path = require('path');
-var ctx = { console: console };
+var ctx = { console: console, T: function (s) { return s; } };
 vm.createContext(ctx);
 ['data-patients.js', 'data-flow.js', 'data-stage2.js', 'engine.js', 'story.js'].forEach(function (f) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'), ctx, { filename: f });

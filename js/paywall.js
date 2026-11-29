@@ -18,7 +18,7 @@ var Paywall = (function () {
   var q = location.search;
   var ENABLED = !!CONFIG.enabled || /[?&]paywall=1\b/.test(q);
   var FREE = 2;                                  // 無料の患者の人数
-  var PRICE = '500円';
+  var PRICE = T('500円');
   var PRODUCT_ID = CONFIG.productId || 'unlock_all_patients'; // Play Console の「アプリ内アイテム（買い切り）」の商品ID
   var KEY = 'kokoro_clinic_unlock_v1';           // 購入済みの印（端末に保存）
 
@@ -35,7 +35,7 @@ var Paywall = (function () {
   var MockStore = {
     isOwned: function () { return Promise.resolve(readFlag()); },
     purchase: function () {
-      var ok = window.confirm('【テスト用】実際の課金は行われません。\n購入したことにして、患者3〜6人目を開放しますか？');
+      var ok = window.confirm(T('【テスト用】実際の課金は行われません。\n購入したことにして、患者3〜6人目を開放しますか？'));
       if (ok) writeFlag(true);
       return Promise.resolve(ok);
     },
