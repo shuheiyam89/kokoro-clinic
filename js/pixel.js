@@ -31,7 +31,7 @@ var Pixel = (function () {
     mother: { x: 238, bottom: 224, faces: ['smile'] }, pipi: { x: 234, bottom: 224, faces: ['smile'] }, harumo: { x: 238, bottom: 224, faces: ['smile'], alpha: 0.85 } };
   Object.keys(COMP).forEach(function (k) { COMP[k].faces.forEach(function (f) { load(k + '_' + f); }); });
   ['bread', 'comm', 'flower', 'drawing', 'photo', 'inari', 'misanga', 'letter', 'spanner', 'musicbox'].forEach(function (k) { load('item_' + k); });
-  ['end_pururu', 'end_lumie', 'end_gald', 'end_konoha', 'end_mii', 'end_noa'].forEach(load);
+  ['end_pururu', 'end_lumie', 'end_gald', 'end_konoha', 'end_mii', 'end_noa', 'cg_noa_memory', 'cg_noa_musicbox'].forEach(load);
 
   function draw(c, key, x, y) { var i = load(key); if (ready(i)) c.drawImage(i, x, y, i.lw, i.lh); return i; }
 
