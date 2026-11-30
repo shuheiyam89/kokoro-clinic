@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>こころ診療所 〜ささやきカルテ〜｜自分の言葉で話す、宇宙のカウンセリングADV</title>
-<meta name="description" content="選択肢ではなく、自分の言葉で問いかける。宇宙ステーションの小さな診療所で、宇宙人の患者たちが言えずにいる本当の悩みを見つけるカウンセリングアドベンチャー。ブラウザですぐ遊べます。">
+<meta name="description" content="選択肢ではなく、自分の言葉で問いかける。宇宙ステーションの小さな診療所で、宇宙人の患者たちが言えずにいる本当の悩みを見つけるカウンセリングアドベンチャー。Google Playで配信予定。">
 <meta property="og:title" content="こころ診療所 〜ささやきカルテ〜">
 <meta property="og:description" content="自分の言葉で問いかけて、宇宙人の患者の「本当の悩み」を見つけるカウンセリングADV。">
 <meta property="og:image" content="https://shuheiyam89.github.io/kokoro-clinic/img/share.png">
@@ -39,10 +39,12 @@ section{position:relative}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
 .top img{height:34px;width:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;font-family:inherit;font-weight:900;text-decoration:none;cursor:pointer;transition:transform .2s, box-shadow .2s}
-.btn-s{padding:8px 18px;font-size:14px;background:var(--orange);color:#fff;box-shadow:0 4px 0 var(--orange2)}
+.btn-s{padding:7px 14px;font-size:13px;white-space:nowrap;background:var(--orange);color:#fff;box-shadow:0 4px 0 var(--orange2)}
 .btn-l{padding:16px 34px;font-size:19px;background:linear-gradient(180deg,#f7a86d,var(--orange));color:#fff;box-shadow:0 6px 0 var(--orange2),0 14px 30px rgba(229,121,59,.35);position:relative;overflow:hidden}
 .btn-l::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.6s ease-in-out infinite}
 .btn:hover{transform:translateY(-2px)}
+.soon{cursor:default}.soon:hover,.soon:active{transform:none}
+.btn-l.soon:active{box-shadow:0 6px 0 var(--orange2),0 14px 30px rgba(229,121,59,.35)}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--orange2)}
 @keyframes shine{0%,60%{left:-60%}100%{left:130%}}
 
@@ -201,7 +203,7 @@ footer a{margin:0 8px}
 <header class="top" id="top">
   <div class="wrap">
     <img src="../img/logo.png" alt="こころ診療所 〜ささやきカルテ〜">
-    <a class="btn btn-s" href="../">あそぶ</a>
+    <span class="btn btn-s soon">Google Play 近日配信</span>
   </div>
 </header>
 
@@ -213,10 +215,10 @@ footer a{margin:0 8px}
     <p class="lead">宇宙ステーション「ハルモニア」の小さな診療所。<br>あなたはカウンセラーとして、宇宙人の患者さんが言えずにいる「ほんとうの悩み」を見つけます。</p>
     <div class="hero-art">
       <div class="frame"><img src="../img/group.webp" alt="未来診療所の仲間たち" width="960" height="542"></div>
-      <div class="badge">ブラウザで<br>すぐ遊べる</div>
+      <div class="badge">2人目まで<br>無料</div>
     </div>
-    <a class="btn btn-l" href="../">今すぐ無料であそぶ ▶</a>
-    <p class="note">登録・ダウンロード不要／スマホでもPCでも</p>
+    <span class="btn btn-l soon">▶ Google Play で近日配信</span>
+    <p class="note">Androidスマホ向け／広告なし</p>
   </div>
 </section>
 
@@ -358,7 +360,7 @@ footer a{margin:0 8px}
     <img class="room rv" src="../img/room.webp" alt="診療所の部屋" loading="lazy">
     <h2 class="h2 rv">診療所のとびらは、<br>開いています。</h2>
     <p class="rv">今日の患者さんが、あなたを待っています。</p>
-    <a class="btn btn-l rv d1" href="../">診察をはじめる ▶</a>
+    <span class="btn btn-l soon rv d1">▶ Google Play で近日配信</span>
   </div>
 </section>
 <footer>
@@ -366,7 +368,6 @@ footer a{margin:0 8px}
   <div style="margin-top:6px"><a href="../privacy.html">プライバシーポリシー</a><a href="mailto:kokoroclinic.game@gmail.com">お問い合わせ</a></div>
 </footer>
 
-<div class="float-cta" id="fcta"><a class="btn btn-l" href="../">今すぐ無料であそぶ ▶</a></div>
 
 <script>
 (function () {
@@ -378,13 +379,6 @@ footer a{margin:0 8px}
   }, { threshold: 0.15 });
   document.querySelectorAll('.rv').forEach(function (el) { io.observe(el); });
 
-  // スマホの下に出るボタン（ヒーローを過ぎたら）
-  var fcta = document.getElementById('fcta'), hero = document.querySelector('.hero'), last = document.querySelector('.last');
-  function onScroll() {
-    var y = window.scrollY, h = hero.offsetTop + hero.offsetHeight, l = last.getBoundingClientRect().top;
-    fcta.classList.toggle('on', y > h - 100 && l > window.innerHeight * 0.6);
-  }
-  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   // 光の粒
   var cv = document.getElementById('sparkles'), cx = cv.getContext('2d'), W, H, dots = [];
