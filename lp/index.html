@@ -193,6 +193,13 @@ section{position:relative}
 .copy{font-family:inherit;font-size:12px;font-weight:700;border:2px solid var(--line);background:#fff;border-radius:999px;padding:2px 10px;margin-left:4px;cursor:pointer;color:var(--ink)}
 .tester .small{font-size:12px;color:var(--ink2);margin:10px 0 0;line-height:1.7}
 .hero .sub-cta{display:inline-block;margin-top:12px;font-weight:900;color:var(--mint2);text-decoration:none;border-bottom:2px dashed var(--mint);font-size:15px}
+/* 上へ戻るボタン */
+.to-top{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;width:54px;height:54px;border-radius:50%;border:3px solid #fff;background:linear-gradient(180deg,#f7a86d,var(--orange));color:#fff;font-family:inherit;font-weight:900;font-size:11px;line-height:1.1;cursor:pointer;box-shadow:0 4px 0 var(--orange2),0 8px 20px rgba(229,121,59,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;opacity:0;transform:translateY(20px) scale(.8);pointer-events:none;transition:opacity .35s, transform .35s cubic-bezier(.2,1.4,.4,1)}
+.to-top.on{opacity:1;transform:none;pointer-events:auto}
+.to-top .arr{font-size:18px;line-height:1;animation:hop 1.6s ease-in-out infinite}
+.to-top:hover{transform:translateY(-3px)}
+.to-top:active{transform:translateY(2px);box-shadow:0 1px 0 var(--orange2)}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 /* FAQ */
 .faq{max-width:680px;margin:0 auto}
 .faq details{background:#fff;border-radius:18px;margin-bottom:10px;box-shadow:0 4px 14px rgba(140,95,50,.08);overflow:hidden}
@@ -428,6 +435,7 @@ footer a{margin:0 8px}
   <div>© こころ診療所 〜ささやきカルテ〜</div>
   <div style="margin-top:6px"><a href="../privacy.html">プライバシーポリシー</a><a href="mailto:kokoroclinic.game@gmail.com">お問い合わせ</a></div>
 </footer>
+<button class="to-top" id="to-top" type="button" aria-label="ページの上へ戻る"><span class="arr">▲</span><span id="to-top-t">TOP</span></button>
 
 
 <script>
@@ -510,6 +518,13 @@ footer a{margin:0 8px}
     var b = this, done = function () { b.textContent = LANG === 'en' ? 'Copied!' : 'コピーしました'; setTimeout(function () { b.textContent = LANG === 'en' ? 'Copy' : 'コピー'; }, 1800); };
     if (navigator.clipboard) navigator.clipboard.writeText(MAIL).then(done, function () {});
   });
+
+  // 上へ戻るボタン（少しスクロールしたら出る）
+  var tt = document.getElementById('to-top');
+  if (LANG === 'en') tt.setAttribute('aria-label', 'Back to top');
+  function ttShow() { tt.classList.toggle('on', window.scrollY > 600); }
+  window.addEventListener('scroll', ttShow, { passive: true }); ttShow();
+  tt.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
   var box = document.getElementById('bubbles'), typed = document.getElementById('typed'), meter = document.getElementById('meter'), trust = document.getElementById('trust');
   var running = false, lv = 1;
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
