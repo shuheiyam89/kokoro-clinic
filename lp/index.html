@@ -174,6 +174,25 @@ section{position:relative}
 .price li::before{content:"✓ ";color:var(--mint2);font-weight:900}
 .group{max-width:620px;margin:0 auto 22px;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);border:5px solid #fff}
 
+/* テスター募集 */
+#tester{scroll-margin-top:60px}
+.tester{max-width:720px;margin:0 auto;background:#fff;border-radius:28px;box-shadow:var(--shadow);padding:28px 22px 26px;position:relative;overflow:hidden;border:3px solid var(--mint)}
+.tester::before{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:#e9f6f1}
+.tester .ribbon{position:relative;display:inline-block;background:var(--mint2);color:#fff;font-weight:900;font-size:13px;border-radius:999px;padding:3px 14px;margin-bottom:8px;animation:wobble2 3s ease-in-out infinite}
+@keyframes wobble2{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) scale(1.04)}}
+.tester h3{position:relative;margin:0 0 6px;font-size:clamp(19px,4.6vw,24px);line-height:1.5}
+.tester .intro{position:relative;margin:0 0 18px;color:var(--ink2);font-size:14.5px}
+.tester .box{background:var(--cream);border-radius:18px;padding:14px 18px;margin-bottom:14px}
+.tester .box b{display:block;font-size:15px;margin-bottom:4px;color:var(--mint2)}
+.tester ul{margin:0;padding-left:1.3em;font-size:14px;line-height:1.85}
+.tester .cta{text-align:center;margin-top:20px}
+.btn-mint{padding:15px 30px;font-size:18px;background:linear-gradient(180deg,#9fdcc8,var(--mint2));color:#fff;box-shadow:0 6px 0 #3f9a80,0 14px 30px rgba(95,181,155,.35)}
+.btn-mint:active{box-shadow:0 2px 0 #3f9a80}
+.tester .mail{font-size:13px;color:var(--ink2);margin:12px 0 0}
+.tester .mail code{font-family:inherit;font-weight:700;color:var(--ink);background:var(--cream);border-radius:8px;padding:2px 8px;user-select:all}
+.copy{font-family:inherit;font-size:12px;font-weight:700;border:2px solid var(--line);background:#fff;border-radius:999px;padding:2px 10px;margin-left:4px;cursor:pointer;color:var(--ink)}
+.tester .small{font-size:12px;color:var(--ink2);margin:10px 0 0;line-height:1.7}
+.hero .sub-cta{display:inline-block;margin-top:12px;font-weight:900;color:var(--mint2);text-decoration:none;border-bottom:2px dashed var(--mint);font-size:15px}
 /* FAQ */
 .faq{max-width:680px;margin:0 auto}
 .faq details{background:#fff;border-radius:18px;margin-bottom:10px;box-shadow:0 4px 14px rgba(140,95,50,.08);overflow:hidden}
@@ -225,6 +244,7 @@ footer a{margin:0 8px}
     </div>
     <span class="btn btn-l soon">▶ Google Play で近日配信</span>
     <p class="note">Androidスマホ向け／広告なし</p>
+    <a class="sub-cta" href="#tester">🧪 テスター募集中！ 先行プレイに応募する ↓</a>
   </div>
 </section>
 
@@ -347,6 +367,41 @@ footer a{margin:0 8px}
 
 <svg class="wave" viewBox="0 0 1440 46" preserveAspectRatio="none" style="background:#fffaf0"><path d="M0 20 C 300 46 600 0 900 22 S 1300 40 1440 18 V46 H0Z" fill="#fbf3e4"/></svg>
 
+<!-- テスター募集 -->
+<section class="sec" id="tester" style="padding-top:20px">
+  <div class="wrap">
+    <h2 class="h2 rv"><small>TESTER</small>テスターを募集しています</h2>
+    <p class="sub rv">Google Playでの公開前に、テスト版を遊んでくださる方を探しています。</p>
+    <div class="tester rv d1">
+      <span class="ribbon">🧪 先行プレイ・無料</span>
+      <h3>ひと足先に、診療所の先生になりませんか？</h3>
+      <p class="intro">テスト版を無料で遊んで、感想を聞かせてください。いただいた声は、ゲームをよりよくするために使わせていただきます。</p>
+      <div class="box">
+        <b>応募資格</b>
+        <ul>
+          <li>Androidのスマホをお持ちの方</li>
+          <li>Googleアカウント（Gmail）をお持ちの方</li>
+          <li>テスト期間（約2週間）、ときどきゲームを開いていただける方</li>
+          <li>かんたんな感想を送っていただける方</li>
+        </ul>
+      </div>
+      <div class="box">
+        <b>応募のながれ</b>
+        <ul>
+          <li>下のボタンからメールを送る（Google Playで使うGmailアドレスを書いてください）</li>
+          <li>テスト版の参加案内をメールでお送りします</li>
+          <li>案内のリンクからGoogle Playでインストールして遊ぶ</li>
+        </ul>
+      </div>
+      <div class="cta">
+        <a class="btn btn-mint" id="apply-btn" href="mailto:kokoroclinic.game@gmail.com">✉ テスターに応募する</a>
+        <p class="mail">メールが開かないときは、こちらへ送ってください：<br><code id="mail-addr">kokoroclinic.game@gmail.com</code><button class="copy" id="copy-btn" type="button">コピー</button></p>
+        <p class="small">お送りいただいたメールアドレスは、テストのご案内のためだけに使います。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- FAQ -->
 <section class="sec">
   <div class="wrap">
@@ -419,6 +474,7 @@ footer a{margin:0 8px}
   // ===== 言語（日本語／英語）=====
   // ?lang=ja|en ＞ このページで選んだ言語 ＞ スマホの言語（日本語以外なら英語）
   var EN = {"Google Play 近日配信": "Coming soon to Google Play", "選択肢じゃなく、<br><em>あなたの言葉</em>で話そう。": "No multiple choice.<br>Talk in <em>your own words</em>.", "宇宙ステーション「ハルモニア」の小さな診療所。<br>あなたはカウンセラーとして、宇宙人の患者さんが言えずにいる「ほんとうの悩み」を見つけます。": "A small clinic on the space station Harmonia.<br>As its counselor, you uncover the real worries your alien patients can't quite put into words.", "2人目まで<br>無料": "First 2<br>patients<br>free", "▶ Google Play で近日配信": "▶ Coming soon to Google Play", "Androidスマホ向け／広告なし": "For Android phones / No ads", "<small>TALK</small>どんな質問をしても、ちゃんと返ってくる": "<small>TALK</small>Ask anything — they really answer", "患者さんの返事はAIが考えます。聞き方しだいで、心のひらき方も変わります。": "Patient replies are written by AI. How you ask changes how much they open up.", "プルル": "Pururu", "ゼリー星人／体がどんどん小さくなる": "Jellian / Body keeps getting smaller", "信頼 <i>♥</i><span id=\"trust\">♥♡♡♡♡</span>": "Trust <i>♥</i><span id=\"trust\">♥♡♡♡♡</span>", "<small>HOW TO PLAY</small>あそびかたは、3ステップ": "<small>HOW TO PLAY</small>Three simple steps", "むずかしい操作はありません。1人の診察は10〜15分くらい。": "No tricky controls. Each session takes about 10–15 minutes.", "自分の言葉で聞いてみる": "Ask in your own words", "「いつから？」「よく眠れてる？」など、思いついたことを入力。打つのが苦手でも、質問の候補をタップするだけで進められます。": "Type whatever comes to mind — \"Since when?\" \"Are you sleeping well?\" Not a fan of typing? Just tap the suggested questions.", "カルテで手がかりを集める": "Gather clues in the chart", "話の中で見つけたことは、カルテに書きこまれます。症状のうらに隠れた「気持ち」を推理しましょう。": "What you learn is written into the patient's chart. Figure out the feeling hiding behind the symptom.", "ほんとうの悩みに寄りそう": "Help with the real worry", "見つけた真実をそっと伝えて、背中を押してあげる。やさしい言葉は信頼に、きつい言葉は怒りになります。": "Gently share the truth you found and give them a push forward. Kind words build trust; harsh words make them angry.", "<b>看護師ミケ</b><br>はじめての先生でも大丈夫。わたしが横でそっとお手伝いします。困ったら<b>ヒント</b>も1回使えますよ。": "<b>Nurse Mike</b><br>Don't worry, Doctor — I'll be right beside you. If you get stuck, you can use one <b>Hint</b>, too.", "<small>POINT</small>ここが、おもしろい": "<small>POINT</small>Why it's fun", "やさしい絵本の世界で、ちょっとした推理と、心があたたかくなる物語を。": "A gentle picture-book world with a little detective work and stories that warm your heart.", "答えは選ばない、話して見つける": "Don't pick answers — find them by talking", "決まった選択肢はありません。あなたの聞き方ひとつで、患者さんの返事も物語も変わります。": "There are no fixed choices. The way you ask changes both the replies and the story.", "言葉のすき間に、ヒントがある": "Clues hide between the words", "「おなかが痛い」の本当の理由は？ 何気ないひと言をつなげて、隠れた悩みにたどりつく推理の楽しさ。": "What's really behind that stomachache? Connect small remarks and reach the hidden worry.", "エンディングは1人3つ": "Three endings per patient", "会話の中で見つけたエピソードで結末が変わります。もう一度話すと、ちがう表情が見えてくる。": "Episodes you discover change the ending. Talk again and you'll see a different side of them.", "水彩の絵本みたいな世界": "A watercolor picture-book world", "あたたかい色の絵と、やさしい音楽。遊んだあとに、ほっとする時間が残ります。": "Warm colors and gentle music — a calm, cozy moment that stays with you.", "<small>PATIENTS</small>今日の患者さんたち": "<small>PATIENTS</small>Today's patients", "6人の宇宙人が、それぞれの悩みをかかえてやってきます。": "Six aliens arrive, each carrying a worry of their own.", "ゼリー星人": "Jellian", "「体がどんどん小さくなっちゃうの…」": "\"My body keeps getting smaller…\"", "リュミエ": "Lumie", "ルミナ星人": "Luminan", "「星の歌が、聞こえなくなったんです」": "\"I can't hear the Star Song anymore.\"", "ガルド": "Gald", "竜星人": "Dragonian", "「…眠れんのじゃ。それだけじゃ」": "\"…Can't sleep. That's all.\"", "コノハ": "Konoha", "キツネ星人": "Foxian", "「しっぽの毛が、ごっそり抜けて…」": "\"My tail fur is falling out in clumps…\"", "ミィ": "Mii", "ネコ星人": "Catian", "「毎朝おなかが痛くて、学校に行けない」": "\"My tummy hurts every morning, so I can't go to school.\"", "ノア": "Noa", "整備用ロボット": "Maintenance robot", "「夜になると、勝手に歌ってしまうのです」": "\"At night, I start singing on my own.\"", "無料": "Free", "500円で開放": "Unlock for ¥500", "← よこにスワイプ →": "← Swipe →", "<small>MODE</small>あなたに合った遊び方で": "<small>MODE</small>Play your way", "ゆっくり物語を楽しむのも、ヒントなしで推理に挑むのも。": "Enjoy the story at your own pace, or take on the mystery with no hints.", "🌼 ふつうモード": "🌼 Normal Mode", "ミケの案内と質問の候補つき。はじめての方や、物語をじっくり味わいたい方に。": "With Mike's guidance and suggested questions. Great for first-timers and story lovers.", "🔮 推理モード": "🔮 Detective Mode", "案内も候補もなし。自分の言葉だけで真実にたどりつけば、クリア時に+300点。": "No guidance, no suggestions. Reach the truth with your own words for +300 points.", "文字の速さ": "Text speed", "文字を大きく": "Larger text", "制限時間10分（なしも選べる）": "10-minute timer (optional)", "English": "日本語 (Japanese)", "<small>PRICE</small>まずは無料で、2人の患者さんを": "<small>PRICE</small>Start free with two patients", "気に入ったら、のこりの4人を開放できます。": "If you like it, unlock the other four.", "1〜2人目は<b>無料</b>": "Patients 1–2 are <b>free</b>", "3〜6人目（4人）は 買い切り <b style=\"font-size:1.4em\">500円</b>": "Patients 3–6 (4 patients): one-time <b style=\"font-size:1.4em\">¥500</b>", "広告なし": "No ads", "月額・追加課金なし": "No subscriptions or extra charges", "一度買えばずっと遊べる": "Buy once, play forever", "<small>Q&amp;A</small>よくある質問": "<small>Q&amp;A</small>FAQ", "文字を打つのが苦手でも遊べますか？": "Can I play if I don't like typing?", "はい。画面に出る質問の候補をタップするだけで、最後まで遊べます（ふつうモード）。": "Yes. In Normal Mode you can play to the end just by tapping suggested questions.", "どのくらいの時間で遊べますか？": "How long does it take?", "患者さん1人あたり10〜15分ほどです。すきま時間に1人ずつ診察できます。": "About 10–15 minutes per patient — perfect for a short break.", "本物のカウンセリングですか？": "Is this real counseling?", "いいえ、フィクションのゲームです。実際の医療や診断、カウンセリングの代わりにはなりません。": "No. It's a work of fiction and is not a substitute for real medical care, diagnosis, or counseling.", "会話で気をつけることは？": "Anything to keep in mind?", "患者さんの返事はAIが作っています。名前や住所などの個人情報は入力しないでください。": "Patient replies are generated by AI. Please don't enter personal information such as your name or address.", "診療所のとびらは、<br>開いています。": "The clinic door<br>is open.", "今日の患者さんが、あなたを待っています。": "Today's patients are waiting for you.", "© こころ診療所 〜ささやきカルテ〜": "© Kokoro Clinic ~Whispering Charts~", "プライバシーポリシー": "Privacy Policy", "お問い合わせ": "Contact"};
+  Object.assign(EN, {"🧪 テスター募集中！ 先行プレイに応募する ↓": "🧪 Now recruiting testers! Apply for early access ↓", "<small>TESTER</small>テスターを募集しています": "<small>TESTER</small>We're looking for testers", "Google Playでの公開前に、テスト版を遊んでくださる方を探しています。": "Before launching on Google Play, we're looking for people to try the test version.", "🧪 先行プレイ・無料": "🧪 Early access · Free", "ひと足先に、診療所の先生になりませんか？": "Be the clinic's counselor before anyone else", "テスト版を無料で遊んで、感想を聞かせてください。いただいた声は、ゲームをよりよくするために使わせていただきます。": "Play the test version for free and tell us what you think. Your feedback will help make the game better.", "応募資格": "Who can apply", "Androidのスマホをお持ちの方": "You have an Android phone", "Googleアカウント（Gmail）をお持ちの方": "You have a Google account (Gmail)", "テスト期間（約2週間）、ときどきゲームを開いていただける方": "You can open the game now and then during the test period (about 2 weeks)", "かんたんな感想を送っていただける方": "You can send us some short feedback", "応募のながれ": "How it works", "下のボタンからメールを送る（Google Playで使うGmailアドレスを書いてください）": "Send us an email with the button below (include the Gmail address you use on Google Play)", "テスト版の参加案内をメールでお送りします": "We'll email you an invitation to the test", "案内のリンクからGoogle Playでインストールして遊ぶ": "Install from Google Play via the link and start playing", "✉ テスターに応募する": "✉ Apply as a tester", "メールが開かないときは、こちらへ送ってください：<br><code id=\"mail-addr\">kokoroclinic.game@gmail.com</code><button class=\"copy\" id=\"copy-btn\" type=\"button\">コピー</button>": "If your mail app doesn't open, please write to:<br><code id=\"mail-addr\">kokoroclinic.game@gmail.com</code><button class=\"copy\" id=\"copy-btn\" type=\"button\">Copy</button>", "お送りいただいたメールアドレスは、テストのご案内のためだけに使います。": "Your email address will only be used to send you test information."});
   var ALT = {"こころ診療所 〜ささやきカルテ〜": "Kokoro Clinic ~Whispering Charts~", "未来診療所の仲間たち": "The clinic crew", "プルル": "Pururu", "診察画面": "Session screen", "カルテ画面": "Chart screen", "患者さんの一覧": "Patient list", "看護師ミケ": "Nurse Mike", "リュミエ": "Lumie", "ガルド": "Gald", "コノハ": "Konoha", "ミィ": "Mii", "ノア": "Noa", "未来診療所の仲間たち大集合": "The whole clinic crew", "診療所の部屋": "The clinic room"};
   var LANG = (location.search.match(/[?&]lang=(ja|en)/) || [])[1];
   if (!LANG) { try { LANG = localStorage.getItem('kokoro_lp_lang'); } catch (e) {} }
@@ -441,6 +497,18 @@ footer a{margin:0 8px}
     var to = LANG === 'en' ? 'ja' : 'en';
     try { localStorage.setItem('kokoro_lp_lang', to); } catch (e) {}
     location.href = location.pathname + '?lang=' + to;
+  });
+
+  // テスター応募メール（件名と本文のひな形つき）
+  var MAIL = 'kokoroclinic.game@gmail.com';
+  var subj = LANG === 'en' ? 'Kokoro Clinic tester application' : 'こころ診療所 テスター応募';
+  var body = LANG === 'en'
+    ? 'Name (nickname is fine):\nGmail address you use on Google Play:\nPhone model (if you know it):\nHow did you hear about the game?:\nA message for us (optional):\n'
+    : 'お名前（ニックネーム可）：\nGoogle Playで使っているGmailアドレス：\nスマホの機種（わかれば）：\nこのゲームを知ったきっかけ：\nひとこと（任意）：\n';
+  document.getElementById('apply-btn').href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+  document.getElementById('copy-btn').addEventListener('click', function () {
+    var b = this, done = function () { b.textContent = LANG === 'en' ? 'Copied!' : 'コピーしました'; setTimeout(function () { b.textContent = LANG === 'en' ? 'Copy' : 'コピー'; }, 1800); };
+    if (navigator.clipboard) navigator.clipboard.writeText(MAIL).then(done, function () {});
   });
   var box = document.getElementById('bubbles'), typed = document.getElementById('typed'), meter = document.getElementById('meter'), trust = document.getElementById('trust');
   var running = false, lv = 1;
