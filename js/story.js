@@ -21,7 +21,7 @@ var Story = (function () {
   function ensureTrust(g, s) {
     s.expect.forEach(function (id) {
       var tp = g.p.topics.filter(function (t) { return t.id === id; })[0];
-      if (tp && tp.minTrust && g.st.trust < tp.minTrust) g.st.trust = tp.minTrust;
+      if (tp && tp.minTrust && g.st.trust < tp.minTrust && !g.p.hidden) g.st.trust = tp.minTrust; // 隠しステージは補わない（信頼は自分で積む）
     });
   }
   function seenAll(g, s) { return s.expect.every(function (id) { return g.st.seen[id]; }); }
@@ -55,7 +55,7 @@ var Story = (function () {
   // 推理モード：決まった順番どおりに聞いていなくても、隠していることを言いあてたら「真実」の場面へ進める
   function jumpToTruth(g, text) {
     var s = current(g);
-    if (!g.noGuide || !s || s.type !== 'ask' || !keyMatch(text, g.p.truth.groups)) return null;
+    if (!g.noGuide || !s || s.type !== 'ask' || !g.p.truth || !keyMatch(text, g.p.truth.groups)) return null; // 隠しステージの1〜2日目は、真実の場面がない
     for (var i = g.idx + 1; i < g.flow.length; i++) {
       if (g.flow[i].type === 'truth') { g.idx = i; g.recapped = true; return g.flow[i]; }
     }
@@ -114,7 +114,7 @@ var Story = (function () {
   // 外したとき。プルルは2回目でヒント、3回目で助手が代わりに聞く。リュミエ以降は何も教えない
   function miss(g, s, out) {
     g.miss++;
-    if (g.noGuide && s.type === 'ask' && g.miss >= 3) {
+    if (g.noGuide && s.type === 'ask' && g.miss >= 3 && !g.p.hidden) { // 隠しステージでは、外しても患者から話しだすことはない
       var tp = g.p.topics.filter(function (t) { return s.expect.indexOf(t.id) >= 0 && !g.st.seen[t.id]; })[0];
       if (tp) {
         g.st.seen[tp.id] = true;

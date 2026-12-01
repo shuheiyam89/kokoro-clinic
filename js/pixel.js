@@ -7,7 +7,8 @@ var Pixel = (function () {
   // sprite名 → 画像の名前・座ったときの下端(y)
   // bottom はソファの座面（ゲーム座標 y≈180）におしり・足先が来る高さ
   var CHARS = { slime: { name: 'pururu', bottom: 180 }, elf: { name: 'lumie', bottom: 184 }, dragon: { name: 'gald', bottom: 182, noBlink: { surprise: 1 } },
-    fox: { name: 'konoha', bottom: 186 }, cat: { name: 'mii', bottom: 186 }, robot: { name: 'noa', bottom: 182, noBlink: true } };
+    fox: { name: 'konoha', bottom: 186 }, cat: { name: 'mii', bottom: 186 }, robot: { name: 'noa', bottom: 182, noBlink: true },
+    nia: { name: 'nia', bottom: 184, noBlink: { surprise: 1 } } }; // 隠しステージの少女
   var img = {};
   function load(key) {
     if (img[key]) return img[key];
@@ -31,7 +32,7 @@ var Pixel = (function () {
     mother: { x: 238, bottom: 224, faces: ['smile'] }, pipi: { x: 234, bottom: 224, faces: ['smile'] }, harumo: { x: 238, bottom: 224, faces: ['smile'], alpha: 0.85 } };
   Object.keys(COMP).forEach(function (k) { COMP[k].faces.forEach(function (f) { load(k + '_' + f); }); });
   ['bread', 'comm', 'flower', 'drawing', 'photo', 'inari', 'misanga', 'letter', 'spanner', 'musicbox'].forEach(function (k) { load('item_' + k); });
-  ['end_pururu', 'end_lumie', 'end_gald', 'end_konoha', 'end_mii', 'end_noa', 'cg_noa_memory', 'cg_noa_musicbox'].forEach(load);
+  ['end_pururu', 'end_lumie', 'end_gald', 'end_konoha', 'end_mii', 'end_noa', 'cg_noa_memory', 'cg_noa_musicbox', 'cg_nia_plate', 'end_nia'].forEach(load);
 
   function draw(c, key, x, y) { var i = load(key); if (ready(i)) c.drawImage(i, x, y, i.lw, i.lh); return i; }
 
@@ -193,7 +194,7 @@ var Pixel = (function () {
   }
 
   // 予約リスト用の顔の絵。locked なら影のシルエット。絵がまだ読みこまれていなければ false
-  var PORTRAIT_BG = { slime: ['#eefbe3', '#cdeebb'], elf: ['#f3eefe', '#d9cdf6'], dragon: ['#e6f1fb', '#bcd7ef'],
+  var PORTRAIT_BG = { nia: ['#fdf6e6', '#e6eef8'], slime: ['#eefbe3', '#cdeebb'], elf: ['#f3eefe', '#d9cdf6'], dragon: ['#e6f1fb', '#bcd7ef'],
     fox: ['#fff1de', '#ffd6a6'], cat: ['#eef7ff', '#cfe6fb'], robot: ['#fff6e3', '#f4d7a8'] };
   function portrait(c, sprite, locked) {
     var ch = CHARS[sprite]; if (!ch) return true;

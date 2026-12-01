@@ -8,6 +8,9 @@
   function store() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
   if (!save.cleared) save.cleared = {};
   if (!save.stars) save.stars = {};
+  // 本編の6人（予約リスト・課金・記録の順番はこちら）と、隠しステージ（ニア：3日間）
+  var MAIN = PATIENTS.filter(function (p) { return !p.hidden; });
+  var HID = PATIENTS.filter(function (p) { return p.hidden; });
   // 文字サイズ（大きくすると、会話・候補ボタン・入力欄の字が大きくなる）
   function applyFont() {
     document.body.classList.toggle('bigtext', !!save.big);
@@ -97,10 +100,13 @@
   // 時間切れ：会話を止めて、患者は帰ってしまう
   function timeUp() {
     $('d-wait').hidden = true;
-    BGM.sfx('fail');
+    if (!(P.hidden && P.day < 3)) BGM.sfx('fail'); // 隠しステージの1〜2日目は、時間でその日が終わるだけ
     timer.on = false; timer.left = 0; renderTimer();
     talkSeq++; clearInterval(typing); typing = null; queue = []; onQueueEnd = null; busy = false;
-    setInput(null); $('inp').blur(); scene.fade = -0.03;
+    setInput(null); $('inp').blur();
+    if (P.hidden && P.day < 3) { hiddenDayEnd(); return; }
+    scene.fade = -0.03;
+    if (P.hidden) { hiddenFail(); return; }
     setTimeout(function () {
       var p = P;
       openModal(T('<div class="result gameover"><h3>TIME UP</h3><p class="big">⏱ 診察の時間が終わってしまった…</p><p>') + esc(p.name) + T('は「また来ます」と言って、帰っていった。<br>1人の診察は10分まで。聞きたいことをしぼって、もう一度ためしてみよう。</p></div>') + leaveButtons() + fbButton(), T('もう一度'), function () { startSession(p); });
@@ -125,10 +131,10 @@
     $('btn-go-title').onclick = function () { BGM.sfx('close'); close(); show('scr-title'); };
     $('btn-go-list').onclick = function () { BGM.sfx('close'); close(); buildList(); show('scr-select'); };
   }
-  function hintUsed() { return !!(G && (G.hints || 0) >= 1); }
+  function hintUsed() { return !!(G && ((G.hints || 0) >= 1 || (P && P.hidden))); } // 隠しステージはヒントなし
   function resetHint() {
     var b = $('btn-hint');
-    b.innerHTML = hintUsed() ? T('💡 使用済み') : T('💡 ヒント<small>1回</small>');
+    b.innerHTML = P && P.hidden ? T('💡 なし') : hintUsed() ? T('💡 使用済み') : T('💡 ヒント<small>1回</small>');
     if (hintUsed()) b.disabled = true;
   }
   function loop(ts) {
@@ -146,7 +152,7 @@
     }
     var opN = $('cv-op-nurse'); if (opN && opN.offsetParent) Pixel.nurse(opN.getContext('2d'), ts, 'happy');
     if (active('scr-title')) {
-      var p = PATIENTS[((ts / 3500) | 0) % PATIENTS.length];
+      var p = MAIN[((ts / 3500) | 0) % MAIN.length];
       Pixel.render(ctxTitle, { sprite: p.sprite, expr: 'happy', t: ts, blink: scene.blink, scale: 1 });
     } else if (active('scr-opening')) {
       var op = OPENING[Math.min(opIdx, OPENING.length - 1)], el = ts - opStart;
@@ -233,9 +239,10 @@
   }
   function openRecords() {
     var recs = save.records || {}, sum = 0;
-    var rows = PATIENTS.map(function (p, i) {
+    var list = MAIN.slice(); if (save.cleared.nia3) list.push(HID[HID.length - 1]);
+    var rows = list.map(function (p, i) {
       var r = recs[p.id];
-      if (!r) return '<div class="rec locked"><b>' + (unlocked(i) ? esc(p.name) : '？？？') + T('</b><span>まだクリアしていません</span></div>');
+      if (!r) return '<div class="rec locked"><b>' + (!p.hidden && unlocked(i) ? esc(p.name) : '？？？') + T('</b><span>まだクリアしていません</span></div>');
       sum += r.best;
       var ends = ['normal', 'good', 'best'].map(function (k, j) { return '<span class="end' + (r.routes[k] ? ' got' : '') + '">' + '★'.repeat(j + 1) + (r.routes[k] ? T('「') + esc(r.routes[k]) + T('」') : '？') + '</span>'; }).join('');
       return '<div class="rec"><b>' + esc(p.name) + '</b><span class="rank r' + r.rank + '">' + r.rank + '</span><span class="pts">' + r.best + T('点</span>') +
@@ -256,7 +263,7 @@
     var W = 1200, H = 630, c = document.createElement('canvas'); c.width = W; c.height = H;
     var x = c.getContext('2d'), sc2 = document.createElement('canvas'); sc2.width = Pixel.W * 4; sc2.height = Pixel.H * 4;
     var s2 = sc2.getContext('2d'); s2.setTransform(4, 0, 0, 4, 0, 0);
-    var cg = sc.route.key === 'best' ? 'end_' + p.id : null;
+    var cg = sc.route.key === 'best' ? 'end_' + (p.hidden ? 'nia' : p.id) : null;
     Pixel.render(s2, { sprite: p.sprite, expr: 'happy', t: 0, alpha: 1, night: (p.night || p.id === 'gald'), cg: cg, cgT0: -1e9 });
     x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
     x.drawImage(sc2, 0, 120, 1280, 672, 0, 0, W, 630);
@@ -416,20 +423,20 @@
   // ---------- 予約リスト ----------
   $('btn-sel-back').onclick = function () { show('scr-title'); };
   // 物語の上で予約が入っているか（前の患者をクリア）。課金のロックとは別に数える
-  function reached(i) { return i === 0 || !!save.cleared[PATIENTS[i - 1].id] || !!save.cleared[PATIENTS[i].id]; }
+  function reached(i) { return i === 0 || !!save.cleared[MAIN[i - 1].id] || !!save.cleared[MAIN[i].id]; }
   function unlocked(i) { return reached(i) && !Paywall.locked(i); }
 
   // ---------- 開放画面（課金ゲート。Play版だけ） ----------
   function openPaywall(after) {
-    var rest = PATIENTS.length - Paywall.free;
+    var rest = MAIN.length - Paywall.free;
     openModal(T('<div class="result paywall"><h3>🔓 続きの患者さんを開放</h3>') +
       '<div class="res-art"><img src="img/group.webp?v=' + (window.V || '') + T('" alt="診療所のみんな"></div>') +
-      '<p class="warm">' + PATIENTS.slice(Paywall.free).map(function (q) { return esc(q.name); }).join('、') + T('…… <b>あと') + rest + T('人の患者さんが、先生を待っています。</b></p>') +
+      '<p class="warm">' + MAIN.slice(Paywall.free).map(function (q) { return esc(q.name); }).join('、') + T('…… <b>あと') + rest + T('人の患者さんが、先生を待っています。</b></p>') +
       '<p class="big">' + Paywall.price + T('（税込）・買い切り</p>') +
       '<p class="fb-row"><button class="btn" id="pw-buy">' + Paywall.price + T('で開放する</button></p>') +
       '<p id="pw-msg" class="small"></p>' +
       T('<ul class="pw-points"><li>一度買えば、残りの患者さん') + rest + T('人が全員開きます</li><li>追加の支払い・広告・月額料金はありません</li><li>機種変更のときは「購入を復元」で戻せます</li></ul>') +
-      T('<p>ここまで遊んでくれてありがとうございます！<br>') + (Paywall.free + 1) + T('人目〜') + PATIENTS.length + T('人目の患者さん（') + rest + T('人）の悩みを聞くには、開放が必要です。</p>') +
+      T('<p>ここまで遊んでくれてありがとうございます！<br>') + (Paywall.free + 1) + T('人目〜') + MAIN.length + T('人目の患者さん（') + rest + T('人）の悩みを聞くには、開放が必要です。</p>') +
       T('<p class="fb-row"><button class="btn ghost" id="pw-restore">購入を復元</button></p></div>'), T('あとで'), after);
     function done(ok, failMsg) {
       if (ok) {
@@ -448,13 +455,13 @@
   var listRetry = 0;
   function buildList() {
     var ul = $('patient-list'), allReady = true; ul.innerHTML = '';
-    PATIENTS.forEach(function (p, i) {
+    MAIN.forEach(function (p, i) {
       var li = document.createElement('li'), open = unlocked(i), paid = reached(i) && Paywall.locked(i);
       if (!open) li.className = 'locked' + (paid ? ' paid' : '');
       var cv = document.createElement('canvas'); cv.width = 96; cv.height = 96;
       if (!Pixel.portrait(cv.getContext('2d'), p.sprite, !open)) allReady = false; // 患者ごとの顔（予約前はシルエット）
       li.appendChild(cv);
-      var chief = (p.karte.filter(function (k) { return k[0] === '主訴' || /complaint/i.test(k[0]); })[0] || ['', ''])[1];
+      var chief = (p.karte.filter(function (k) { return k[0] === T('主訴') || /complaint/i.test(k[0]); })[0] || ['', ''])[1];
       var info = document.createElement('div'); info.className = 'info';
       info.innerHTML = open
         ? '<b>' + esc(p.name) + '</b>' + (LANG === 'en' ? ' (' + esc(p.species) + ')<br>“' + esc(chief) + '”<br>' : '（' + esc(p.species) + '）<br>「' + esc(chief) + '」<br>') + '<span class="stars">' + '★'.repeat(p.difficulty) + '☆'.repeat(3 - p.difficulty) + '</span>'
@@ -467,6 +474,19 @@
       else if (Paywall.locked(i)) li.onclick = function () { openPaywall(function () { buildList(); }); };
       ul.appendChild(li);
     });
+    if (hiddenOpen()) {
+      var hp = HID[0], hl = document.createElement('li'); hl.className = 'hidden-stage';
+      var hc = document.createElement('canvas'); hc.width = 96; hc.height = 96;
+      if (!Pixel.portrait(hc.getContext('2d'), hp.sprite, false)) allReady = false;
+      hl.appendChild(hc);
+      var hi = document.createElement('div'); hi.className = 'info';
+      hi.innerHTML = '<b>' + (save.cleared.nia3 ? esc(hp.name) : '？？？') + T('</b>（13時の予約）<br>') + (LANG === 'en' ? '“' : '「') + esc(hp.karte[2][1]) + (LANG === 'en' ? '”' : '」') +
+        '<br><span class="stars">★★★</span> <small>' + TN('3日間の通院・いまは{n}日目', hState().day) + '</small>';
+      hl.appendChild(hi);
+      if (save.cleared.nia3) { var hs = document.createElement('span'); hs.className = 'stamp'; hs.textContent = T('解決') + (save.stars.nia3 ? ' ' + '★'.repeat(save.stars.nia3) : ''); hl.appendChild(hs); }
+      hl.onclick = function () { music(); startHidden(); };
+      ul.appendChild(hl);
+    }
     // 絵の読みこみが間に合わなかったら、少し待って描きなおす
     if (!allReady && listRetry++ < 20) setTimeout(buildList, 250); else if (allReady) listRetry = 0;
   }
@@ -476,7 +496,7 @@
   var queue = [], typing = null, curLine = null, onQueueEnd = null, lastTrust = 0, lastAnger = 0, knownClues = 0;
 
   function startSession(p) {
-    BGM.setTheme(p.id); // 患者の性格に合わせた曲
+    BGM.setTheme(p.theme || p.id); // 患者の性格に合わせた曲
     clearInterval(typing); typing = null; queue = [];
     P = p; G = Story.start(p); ST = G.st; log = []; newClues = 0; waiting = null;
     lastTrust = ST.trust; lastAnger = 0; knownClues = 0; lastFace = 'normal'; reactNext = false;
@@ -485,6 +505,12 @@
     $('s-name').textContent = p.name; $('s-species').textContent = p.species;
     setInput(null); renderTrust(0); renderAnger(0); updateBadge();
     G.noGuide = !guideOn(); G.noTimer = !timerOn();
+    // 隠しステージ：案内なし・制限時間あり。前の日までの手がかりと、見つけたエピソードを引きつぐ
+    if (p.hidden) {
+      var hs0 = hState(); G.noGuide = true; G.noTimer = false;
+      ST.clues = hs0.clues.slice(); G.carried = ST.clues.length; knownClues = ST.clues.length;
+      Object.keys(hs0.ep).forEach(function (id) { ST.seen[id] = true; G.epDone[id] = true; });
+    }
     resetHint(); timer.left = TIME_LIMIT; timer.on = false; timer.warned = {}; pendingWarn = false; renderTimer();
     show('scr-session');
     $('d-text').textContent = ''; $('d-name').textContent = '';
@@ -793,12 +819,15 @@
     'mii.misanga': T('♥2つ以上で、手首につけている物のことを聞いてみよう'),
     'mii.letter': T('♥3つ以上で、リュックにしまってある物のことを聞いてみよう'),
     'noa.spanner': T('♥2つ以上で、ノアの工具のことを聞いてみよう'),
-    'noa.musicbox': T('♥3つ以上で、歌の話のあと、オルゴールのことを聞いてみよう')
+    'noa.musicbox': T('♥3つ以上で、歌の話のあと、オルゴールのことを聞いてみよう'),
+    'nia3.tea': T('1日目に、ニアにお茶をすすめてみよう'),
+    'nia3.sandwich': T('2日目に、お父さんのお昼ごはんのことを聞いてみよう'),
+    'nia3.plate': T('3日目に、入口の銘板のことを聞いてみよう')
   };
   // 結果画面の絵（★★★なら結末の1枚絵、それ以外は笑顔の患者さん）
   function resultArt() {
     var r = Engine.route(P, ST);
-    if (r.key === 'best') return '<div class="res-art"><img src="img/end_' + P.id + '.webp?v=' + (window.V || '') + '" alt=""></div>';
+    if (r.key === 'best') return '<div class="res-art"><img src="img/end_' + (P.hidden ? 'nia' : P.id) + '.webp?v=' + (window.V || '') + '" alt=""></div>';
     try {
       var c = document.createElement('canvas'); c.width = Pixel.W * 3; c.height = Pixel.H * 3;
       var x = c.getContext('2d'); x.setTransform(3, 0, 0, 3, 0, 0);
@@ -823,6 +852,7 @@
     return '<p class="route">' + stars + T(' エンディング「') + esc(r.name) + T('」<br>見つけたエピソード：') + r.found + ' / ' + r.total + more + '</p>' + miss;
   }
   function finish() {
+    if (P.hidden && P.day < 3) return hiddenDayEnd();
     timer.on = false;
     setTimeout(function () { BGM.sfx('clear'); }, 900);
     setInput(null); $('inp').blur();
@@ -836,8 +866,9 @@
     var scoreHtml = T('<details class="score-wrap"><summary>📊 スコアを見る') + (isBest ? T('（自己ベスト！）') : '') + '</summary><div class="score"><span class="rank r' + sc.rank + '">' + sc.rank + '</span><b>' + sc.total + T('</b> 点') + (isBest ? T(' <em>自己ベスト！</em>') : '') +
       '<table>' + sc.parts.map(function (x) { return '<tr><td>' + esc(x[0]) + '</td><td>' + (x[1] >= 0 ? '+' : '') + x[1] + '</td></tr>'; }).join('') + T('</table><p class="score-clues">集めた手がかり：') + ST.clues.length + ' / ' + total + '</p></div></details>';
     setTimeout(function () {
-      var idx = PATIENTS.indexOf(P), gate = idx + 1 < PATIENTS.length && Paywall.locked(idx + 1);
-      var next = idx + 1 < PATIENTS.length ? (gate ? T('<p>次の患者さんから予約を開放できます！</p>') : T('<p>あたらしい予約が入りました！</p>')) : T('<p>本日の予約はすべて終わりました。おつかれさまでした！</p>');
+      var idx = MAIN.indexOf(P), gate = !P.hidden && idx + 1 < MAIN.length && Paywall.locked(idx + 1);
+      if (P.hidden) { save.hidden = null; store(); } // もう一度遊ぶときは1日目から
+      var next = P.hidden ? T('<p>🏅 隠しステージ クリア！ 称号「ハルモニアの先生」</p>') : MAIN.every(function (q) { return save.cleared[q.id]; }) && !save.cleared.nia3 ? T('<p>……予約リストに、13時の予約が入ったようです。</p>') : idx + 1 < MAIN.length ? (gate ? T('<p>次の患者さんから予約を開放できます！</p>') : T('<p>あたらしい予約が入りました！</p>')) : T('<p>本日の予約はすべて終わりました。おつかれさまでした！</p>');
       openModal(T('<div class="result"><h3>カウンセリング成功！</h3>') + resultArt() + '<p class="big">' + esc(P.name) + T('の悩みが晴れた</p>') + '<p class="warm">' + esc(warmWords()) + '</p>' +
         T('<p class="fb-row"><button class="btn" id="btn-retry">🔁 もう一度診察する</button> <button class="btn" id="btn-share">📣 シェアする</button></p>') + routeHtml() +
         scoreHtml + next + '</div>' + fbButton(),
@@ -849,8 +880,46 @@
       hookFeedback({ where: T('診察'), patient: P.name, result: T('クリア ') + rt.key + T('「') + rt.name + '」 ' + sc.total + T('点'), after: function () { buildList(); show('scr-select'); } });
       $('btn-share').onclick = function () { shareResult(pp, sc, function () { buildList(); show('scr-select'); }); };
       // 見のがしたエピソードを取りに、同じ患者さんをもう一度（記録とクリアはそのまま残る）
-      $('btn-retry').onclick = function () { $('modal').classList.remove('open'); modalOnClose = null; startSession(pp); };
+      $('btn-retry').onclick = function () { $('modal').classList.remove('open'); modalOnClose = null; if (pp.hidden) startHidden(); else startSession(pp); };
     }, 1000);
+  }
+
+  // ---------- 隠しステージ（ニア：1日10分の通院を3日） ----------
+  function TN(key, n) { return T(key).replace('{n}', n); } // 数字の入る文（英語では語順がかわる）
+  function hiddenOpen() { return HID.length && MAIN.every(function (p) { return save.cleared[p.id]; }); }
+  function hState() { if (!save.hidden || !save.hidden.day) save.hidden = { day: 1, clues: [], ep: {} }; return save.hidden; }
+  function cluesHtml(list) { return '<ul class="clues">' + list.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>'; }
+  function startHidden() {
+    var h = hState(), p = HID.filter(function (q) { return q.day === h.day; })[0] || HID[0];
+    var rules = h.day === 1 ? T('<ul class="pw-points"><li>1日10分の診察を、3日間つづけます。</li><li>💡ヒント・質問の候補・看護師ミケの案内は<b>ありません</b>。</li><li>見つけた手がかりは、次の日のカルテに引きつがれます。</li><li>3日目に、3日分の手がかりをつなげて、真実を言いあててください。</li><li>3日目の10分で真実にたどりつけないと、<b>1日目からやり直し</b>です。</li></ul>') : '';
+    var past = h.clues.length ? T('<h4>📋 これまでの手がかり</h4>') + cluesHtml(h.clues) : '';
+    openModal('<div class="result"><h3>🕐 ' + TN('{n}日目', h.day) + T('</h3><p class="big">13時の予約</p>') + rules + past + '</div>', T('診察をはじめる'), function () { startSession(p); });
+  }
+  // 1〜2日目のおわり（手がかりがそろった／10分たった）。手がかりとエピソードを次の日へ
+  function hiddenDayEnd() {
+    timer.on = false; setInput(null);
+    var h = hState(), d = P.day, found = ST.clues.slice(G.carried || 0);
+    found.forEach(function (c) { h.clues.push(TN('{n}日目：', d) + c); });
+    P.topics.forEach(function (t) { if (t.episode && ST.seen[t.id]) h.ep[t.id] = true; });
+    h.day = d + 1; store();
+    play(P.dayEnd || [], function () {
+      scene.fade = -0.03;
+      setTimeout(function () {
+        openModal('<div class="result"><h3>🕐 ' + TN('{n}日目 おわり', d) + T('</h3><p class="big">「また明日、13時に」</p>') +
+          (found.length ? T('<h4>今日見つけた手がかり</h4>') + cluesHtml(found) : T('<p>今日は、手がかりを見つけられなかった…。</p>')) +
+          '<p>' + (d + 1 === 3 ? T('次は3日目（最終日）です。') : TN('次は{n}日目です。', d + 1)) + '</p></div>' + leaveButtons(), TN('{n}日目へ', d + 1), startHidden);
+        hookLeave();
+      }, 900);
+    });
+  }
+  // 3日目に間に合わなかった：1日目からやり直し
+  function hiddenFail() {
+    save.hidden = null; store();
+    setTimeout(function () {
+      openModal(T('<div class="result gameover"><h3>13:10</h3><p class="big">ニアは、さびしそうに笑って、消えてしまった…</p><p>3日目のうちに、真実へたどりつけなかった。<br>3日間の手がかりを、もう一度集めなおそう。</p></div>') + leaveButtons() + fbButton(), T('1日目から'), startHidden);
+      hookLeave();
+      hookFeedback({ where: T('隠しステージ'), patient: 'nia', result: T('3日目 時間切れ'), after: startHidden });
+    }, 900);
   }
 
   $('btn-karte').onclick = function () {
@@ -889,7 +958,7 @@
   if (!save.lang && !navigator.webdriver && !/[?&]lang=/.test(location.search)) {
     openModal('<div class="result lang-pick"><h3>🌐 Language / 言語</h3><p>Please choose a language.<br>言語を選んでください。</p>' +
       '<p class="fb-row"><button class="btn' + (LANG === 'ja' ? '' : ' ghost-btn') + '" data-lang="ja">日本語</button> <button class="btn' + (LANG === 'en' ? '' : ' ghost-btn') + '" data-lang="en">English</button></p>' +
-      '<p class="set-note">あとから「⚙ 設定」で変えられます / You can change it later in ⚙ Settings.</p></div>', LANG === 'en' ? 'Continue' : 'はじめる', function () { save.lang = LANG; store(); startOpening(); });
+      '<p class="set-note">あとから「⚙ 設定」で変えられます / You can change it later in ⚙ Settings.</p></div>', LANG === 'en' ? 'Continue' : T('はじめる'), function () { save.lang = LANG; store(); startOpening(); });
     document.querySelectorAll('.lang-pick [data-lang]').forEach(function (b) {
       b.onclick = function () {
         var v = b.getAttribute('data-lang'); save.lang = v; store();

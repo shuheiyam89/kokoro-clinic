@@ -15,13 +15,13 @@ const MODEL = process.env.TR_MODEL || 'anthropic/claude-sonnet-5.5';
 const KEY = process.env.OPENROUTER_API_KEY || process.env.MUSE_API_KEY;
 
 const ctx = {}; vm.createContext(ctx);
-['data-patients.js', 'data-flow.js', 'data-stage2.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'), ctx));
+['data-patients.js', 'data-flow.js', 'data-stage2.js', 'data-hidden.js'].forEach((f) => vm.runInContext(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'), ctx));
 const PATIENTS = JSON.parse(JSON.stringify(vm.runInContext('PATIENTS', ctx)));
 const FLOWS = JSON.parse(JSON.stringify(vm.runInContext('FLOWS', ctx)));
 
 // 訳さない項目（しくみ用の名前）
 const SKIP = new Set(['id', 'who', 'face', 'cface', 'sprite', 'cg', 'item', 'needs', 'expect', 'type', 'unless', 'topic', 'key']);
-const GLOSSARY = `Names (use exactly): プルル=Pururu, モチ=Mochi, リュミエ=Lumie, トマス=Thomas, ガルド=Gald, リノ=Rino, コノハ=Konoha, ミィ=Mii, ピピ=Pipi, ノア=Noa, ハルモ博士=Dr. Harumo, ミケ=Mike (the nurse), ハルモニア=Harmonia (the space station).
+const GLOSSARY = `Names (use exactly): プルル=Pururu, モチ=Mochi, リュミエ=Lumie, トマス=Thomas, ガルド=Gald, リノ=Rino, コノハ=Konoha, ミィ=Mii, ピピ=Pipi, ノア=Noa, ニア=Nia, ハルモ博士=Dr. Harumo, ミケ=Mike (the nurse), ハルモニア=Harmonia (the space station).
 Species: ゼリー星人=Jellian, ルミナ星人=Luminan, 竜星人=Dragonian, キツネ星人=Foxian, ネコ星人=Catian, 鳥星人=Birdian, 地球人=Earthling.
 Terms: ひからび病=Dry-Out Disease, カルテ=chart, 信頼度=trust, 収穫祭=Harvest Festival, 大灯籠=Great Lantern, おいなりさん=inari sushi, ミサンガ=friendship bracelet, 星の歌=Star Song, 歌い手=singer, 通信機=communicator.
 Voices: Pururu = timid, polite young boy, stammers ("Um, I-I..."). Lumie = elegant, formal, slightly old-fashioned lady. Gald = gruff, stubborn old dragon warrior ("Hmph.", "I'll have you know..."). Konoha = bubbly, upbeat young woman ("Ahaha!"). Mii = shy 11-year-old girl, very short sentences ("...yeah.", "...dunno."). Noa = polite, slightly mechanical robot ("Understood.", "I cannot determine that."). The counselor (player) speaks gently and politely. Narration is warm picture-book prose.`;
@@ -109,6 +109,8 @@ for (let i = 0; i < PATIENTS.length; i++) {
   for (const [k, v] of Object.entries(r.keys)) setPath(target, k, v.map((w) => String(w).toLowerCase()));
   console.log(p.id, 'texts', Object.keys(r.texts).length, 'keys', Object.keys(r.keys).length, 'missing', r.missing.length, r.missing.slice(0, 5));
 }
+// 日をまたいで引きつぐ話題（carried）は会話に出さないので、キーワードは元のまま（英語の言いかえを作らない）
+P_EN.forEach((p, i) => p.topics.forEach((t, j) => { if (t.carried) t.keys = PATIENTS[i].topics[j].keys; }));
 fs.writeFileSync(path.join(ROOT, 'js', 'data-en.js'),
   '// 英語版の物語データ（自動生成：tools/translate-en.mjs）。js/i18n.js が英語のときに PATIENTS / FLOWS と入れかえる\n' +
   'var PATIENTS_EN = ' + JSON.stringify(P_EN) + ';\nvar FLOWS_EN = ' + JSON.stringify(F_EN) + ';\n');

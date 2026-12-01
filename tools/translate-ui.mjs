@@ -17,7 +17,7 @@ let cost = 0;
 
 async function ask(part) {
   const prompt = `You are localizing the user interface of a gentle Japanese counseling adventure game "Kokoro Clinic ~Whispering Charts~" (watercolor picture-book style, the player is a counselor on the space station Harmonia) into natural, warm, concise English for a mobile game.
-Names: プルル=Pururu, リュミエ=Lumie, ガルド=Gald, コノハ=Konoha, ミィ=Mii, ノア=Noa, モチ=Mochi, 看護師ミケ=Nurse Mike, ミケ=Mike, ハルモニア=Harmonia. カルテ=Chart, 信頼度=Trust, 怒り=Anger, エピソード=Episode, 推理モード=Detective Mode, ふつうモード=Normal Mode, ヒント=Hint, 予約リスト=Appointments, 診察=session, 500円=¥500.
+Names: プルル=Pururu, リュミエ=Lumie, ガルド=Gald, コノハ=Konoha, ミィ=Mii, ノア=Noa, ニア=Nia, モチ=Mochi, 看護師ミケ=Nurse Mike, ミケ=Mike, ハルモニア=Harmonia. カルテ=Chart, 信頼度=Trust, 怒り=Anger, エピソード=Episode, 推理モード=Detective Mode, ふつうモード=Normal Mode, ヒント=Hint, 予約リスト=Appointments, 診察=session, 500円=¥500.
 IMPORTANT: Many strings are FRAGMENTS that the code concatenates with a name or number placed BEFORE or AFTER them (e.g. NAME + "の悩みが晴れた" => " is feeling better now", "見つけたエピソード：" + N => "Episodes found: "). Translate each fragment so it still reads naturally when joined; keep leading/trailing spaces, punctuation and colons where the joined text needs them (add a leading space when a word will follow a name). Keep all HTML tags, attributes, ids, classes, entities, emoji and "\\n" exactly. Keep it short enough for a phone screen.
 Return JSON: {"<original Japanese>": "<English>", ...} with the exact original strings as keys.
 ${JSON.stringify(part)}`;

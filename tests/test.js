@@ -2,7 +2,7 @@
 var fs = require('fs'), vm = require('vm'), path = require('path');
 var ctx = { console: console, T: function (s) { return s; } };
 vm.createContext(ctx);
-['data-patients.js', 'data-flow.js', 'data-stage2.js', 'engine.js', 'story.js'].forEach(function (f) {
+['data-patients.js', 'data-flow.js', 'data-stage2.js', 'data-hidden.js', 'engine.js', 'story.js'].forEach(function (f) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'), ctx, { filename: f });
 });
 var P = vm.runInContext('PATIENTS', ctx), E = vm.runInContext('Engine', ctx), S = vm.runInContext('Story', ctx);
@@ -69,10 +69,10 @@ function flowPlay(p, mode) {
     if (!a.ok) break;
     r = S.run(g);
   }
-  return { done: !!r.done && g.st.phase === 'done', assisted: assisted, clues: g.st.clues.length, trust: g.st.trust };
+  return { done: !!r.done && (g.st.phase === 'done' || (p.hidden && p.day < 3)), assisted: assisted, clues: g.st.clues.length, trust: g.st.trust };
 }
 P.forEach(function (p) {
-  ['example', 'miss'].forEach(function (mode) {
+  (p.hidden ? ['example'] : ['example', 'miss']).forEach(function (mode) {
     var res = flowPlay(p, mode);
     var ok = res.done && (mode === 'miss' || res.assisted === 0);
     console.log((ok ? 'OK  ' : 'NG  ') + '台本 ' + p.name + ' [' + mode + '] クリア=' + res.done + ' 代行' + res.assisted + '回 手がかり' + res.clues + ' 信頼' + res.trust);
@@ -86,7 +86,7 @@ var EPQ = { pururu: ['お仕事は何をしているの？', '通信機が鳴っ
   konoha: ['通信機の待ち受けの写真、すてきですね', '食堂の大将ってどんな人？'],
   mii: ['その手首のミサンガ、かわいいね', 'リュックの封筒はなあに？'],
   noa: ['そのスパナ、大事なものなんですか？', '博士の机のオルゴールは？'] };
-P.forEach(function (p) {
+P.filter(function (p) { return !p.hidden; }).forEach(function (p) {
   var g = S.start(p), r = S.run(g), left = EPQ[p.id].slice(), shown = 0, steps = 0, missed = false;
   while (r.waiting && steps++ < 200) {
     var a, adv = false;
@@ -108,5 +108,22 @@ P.forEach(function (p) {
   var g2 = S.start(p), r2 = S.run(g2), k2 = 0; while (r2.waiting && k2++ < 100) { S.answer(g2, r2.waiting.example); r2 = S.run(g2); }
   if (E.route(p, g2.st).key !== 'normal') { console.log('NG  寄り道なしで normal にならない ' + p.name); fails++; }
 });
+// 隠しステージ：3日目の真実は、3日分の手がかり（ステーション・博士・13時）がそろわないと正解にならない
+(function () {
+  var p3 = P.filter(function (p) { return p.id === 'nia3'; })[0];
+  [['あなたはこのステーションなんだね', false], ['お父さんの博士を待っていたんだね', false], ['あなたはハルモニアで、ハルモ博士を13時に待っていたんだね', true]].forEach(function (c) {
+    var st = E.newState(p3), d = E.diagnose(p3, st, c[0]);
+    var ok = d.ok === c[1];
+    console.log((ok ? 'OK  ' : 'NG  ') + '隠しステージの真実「' + c[0] + '」→ ' + (d.ok ? '正解' : '不正解'));
+    if (!ok) fails++;
+  });
+  // 信頼が足りないと、隠しステージでは自動で補われない
+  var p1 = P.filter(function (p) { return p.id === 'nia1'; })[0], g = S.start(p1); S.run(g);
+  S.answer(g, '毎日、何時に来ているの？'); S.answer(g, 'あの時計が気になるの？');
+  var before = g.st.trust; S.run(g);
+  var ok2 = g.st.trust === before && before < 2;
+  console.log((ok2 ? 'OK  ' : 'NG  ') + '隠しステージは信頼を自動で補わない（信頼' + g.st.trust + '）');
+  if (!ok2) fails++;
+})();
 console.log(fails ? fails + '件失敗' : 'すべて成功');
 process.exit(fails ? 1 : 0);
