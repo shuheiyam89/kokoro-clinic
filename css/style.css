@@ -310,6 +310,13 @@ body.bigtext .warm, body.bigtext .missed, body.bigtext .result .route { font-siz
 body.bigtext .btn { font-size: 19px; }
 body.bigtext .phase-tag, body.bigtext .timer { font-size: 15px; }
 
+/* AIの返事を報告（会話の邪魔にならない小さなボタン） */
+.stage .report { position: absolute; right: 8px; bottom: 8px; z-index: 3; font: inherit; font-size: 11px; line-height: 1; padding: 5px 10px; border-radius: 999px; border: 1.5px solid #e2c99f; background: rgba(255, 250, 240, .85); color: #8a6a52; cursor: pointer; }
+.stage .report:active { background: #f6e6cc; }
+.rp-label { margin: 10px 0 4px; font-size: 13px; color: #8a6a52; }
+.rp-quote { margin: 0 0 10px; padding: 10px 12px; background: #fff6e6; border-left: 4px solid #e2c99f; border-radius: 8px; font-size: 14px; line-height: 1.7; color: #33261f; max-height: 9em; overflow-y: auto; }
+.rp-quote small { display: block; color: #8a6a52; margin-top: 6px; }
+
 /* 隠しステージ（13時の予約）：ほんのり光る */
 #patient-list li.hidden-stage { background: linear-gradient(135deg, #fffaf0, #eef4ff); box-shadow: 0 0 0 2px #f3d38a, 0 0 14px rgba(243, 200, 110, .55); animation: hidden-glow 3.2s ease-in-out infinite; }
 @keyframes hidden-glow { 50% { box-shadow: 0 0 0 2px #cfe0ff, 0 0 20px rgba(160, 196, 255, .6); } }

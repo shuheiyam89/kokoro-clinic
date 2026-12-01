@@ -156,7 +156,7 @@
     var dt = Math.min(1000, ts - (lastTs || ts)); lastTs = ts;
     var typingNow = document.activeElement === $('inp');
     $('s-timer').classList.toggle('paused', !!(timer.on && typingNow));
-    if (timer.on && active('scr-session') && !document.hidden && !typingNow && !(ST && ST.phase === 'done')) tickTimer(dt); // 入力中・結末の場面は止める
+    if (timer.on && !timer.hold && active('scr-session') && !document.hidden && !typingNow && !(ST && ST.phase === 'done')) tickTimer(dt); // 報告画面を開いている間も止める // 入力中・結末の場面は止める
     scene.t = ts;
     if (ts > nextBlink) { blinkEnd = ts + 130; nextBlink = ts + 2200 + Math.random() * 2500; }
     scene.blink = ts < blinkEnd;
@@ -357,6 +357,27 @@
     };
   }
   $('btn-feedback').onclick = function () { openFeedback({ where: T('タイトル') }); };
+  // ---------- AIの返事を報告（直前のAIの返事をそえて、感想と同じ窓口へ送る） ----------
+  var SCENE = { ask: T('質問'), say: T('声かけ'), truth: T('真実をつげる'), counsel: T('背中を押す') };
+  function openReport() {
+    if (!G || !G.lastAI) return;
+    var r = G.lastAI; timer.hold = true; BGM.sfx('open');
+    var scene0 = (SCENE[r.kind] || r.kind || '') + (P.hidden ? ' ' + T('{n}日目').replace('{n}', P.day) : '');
+    openModal(T('<div class="fb"><h3>⚠ 返事を報告</h3><p class="fb-lead">ふさわしくない言葉や、おかしな内容のAIの返事を、作者に知らせます。</p>') +
+      T('<p class="rp-label">報告する返事</p>') + '<blockquote class="rp-quote">' + esc(r.reply).replace(/\n/g, '<br>') + '<small>' + esc(P.name) + T('（') + esc(scene0) + T('）') + '</small></blockquote>' +
+      T('<textarea id="rp-text" maxlength="500" rows="3" placeholder="どこが気になりましたか？（書かなくても送れます）"></textarea>') +
+      T('<button class="btn" id="rp-send">報告を送る</button><p class="fb-note">送られるのは、この返事・その前のあなたの言葉・患者と場面・コメント・端末の種類だけです。</p><p id="rp-msg"></p></div>'),
+      T('とじる'), function () { timer.hold = false; });
+    $('rp-send').onclick = function () {
+      $('rp-send').disabled = true; $('rp-msg').textContent = T('送っています…');
+      fetch(FB_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'report', text: $('rp-text').value.trim(), rating: 0, reply: r.reply, utterance: r.you, where: T('会話'), patient: P.name, result: scene0, version: window.V || '' }) })
+        .then(function (x) { if (!x.ok) throw new Error(x.status); })
+        .then(function () { $('modal-body').innerHTML = T('<div class="result"><h3>報告を受け取りました</h3><p>知らせてくれて、ありがとうございます。<br>内容を確かめて、ゲームをよりよくするために使います。</p></div>'); })
+        .catch(function () { $('rp-send').disabled = false; $('rp-msg').textContent = T('うまく送れませんでした。少し時間をおいて、もう一度お願いします。'); });
+    };
+  }
+  $('btn-report').onclick = function (e) { e.stopPropagation(); openReport(); };
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
@@ -526,7 +547,8 @@
       ST.clues = hs0.clues.slice(); G.carried = ST.clues.length; knownClues = ST.clues.length;
       Object.keys(hs0.ep).forEach(function (id) { ST.seen[id] = true; G.epDone[id] = true; });
     }
-    resetHint(); timer.left = TIME_LIMIT; timer.on = false; timer.warned = {}; pendingWarn = false; renderTimer();
+    resetHint(); timer.left = TIME_LIMIT; timer.on = false; timer.hold = false; timer.warned = {}; pendingWarn = false; renderTimer();
+    G.lastAI = null; $('btn-report').hidden = true; // AIの返事が来てから「⚠ 返事を報告」を出す
     show('scr-session');
     $('d-text').textContent = ''; $('d-name').textContent = '';
     if (!save.tutorial) {
@@ -574,6 +596,10 @@
     play([{ who: 'me', text: text, auto: kind !== 'say' }], function () {
       waitReply(promise, function (res) {
         if (seq !== talkSeq) return;
+        if (res && res.lines && res.lines.length) {
+          G.lastAI = { you: text, kind: kind, reply: res.lines.map(function (l) { return String(l.text).replace(/[【】]/g, ''); }).join('\n') };
+          $('btn-report').hidden = false;
+        }
         var a;
         if (kind === 'say') a = res ? Story.applyAI(G, text, res, true) : Story.localSay(G);
         else a = res ? Story.applyAI(G, text, res, false) : Story.answer(G, text);
