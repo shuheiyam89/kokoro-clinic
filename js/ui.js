@@ -11,6 +11,21 @@
   // 本編の6人（予約リスト・課金・記録の順番はこちら）と、隠しステージ（ニア：3日間）
   var MAIN = PATIENTS.filter(function (p) { return !p.hidden; });
   var HID = PATIENTS.filter(function (p) { return p.hidden; });
+  // テスト用：?clear=6 で本編6人を解決済みにして、ニアを1日目から（隠しステージから遊べる）
+  //         ?niaday=2|3 で、ニアの2日目／3日目から（前の日までの手がかり・エピソードはぜんぶ見つけた状態）
+  (function () {
+    var q = location.search, d = +((q.match(/[?&]niaday=([123])/) || [])[1] || 0);
+    if (/[?&]clear=6/.test(q) || d) { MAIN.forEach(function (p) { save.cleared[p.id] = true; save.stars[p.id] = save.stars[p.id] || 1; }); }
+    if (/[?&]clear=6/.test(q) && !d) save.hidden = null; // ニアは1日目から
+    if (d) {
+      var h = { day: d, clues: [], ep: {} };
+      HID.filter(function (p) { return p.day < d; }).forEach(function (p) {
+        p.topics.forEach(function (t) { if (t.clue) h.clues.push(T('{n}日目：').replace('{n}', p.day) + t.clue); if (t.episode) h.ep[t.id] = true; });
+      });
+      save.hidden = h;
+    }
+    if (/[?&]clear=6/.test(q) || d) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+  })();
   // 文字サイズ（大きくすると、会話・候補ボタン・入力欄の字が大きくなる）
   function applyFont() {
     document.body.classList.toggle('bigtext', !!save.big);
