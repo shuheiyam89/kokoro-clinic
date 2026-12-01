@@ -8,7 +8,7 @@ var Pixel = (function () {
   // bottom はソファの座面（ゲーム座標 y≈180）におしり・足先が来る高さ
   var CHARS = { slime: { name: 'pururu', bottom: 180 }, elf: { name: 'lumie', bottom: 184 }, dragon: { name: 'gald', bottom: 182, noBlink: { surprise: 1 } },
     fox: { name: 'konoha', bottom: 186 }, cat: { name: 'mii', bottom: 186 }, robot: { name: 'noa', bottom: 182, noBlink: true },
-    nia: { name: 'nia', bottom: 184, noBlink: { surprise: 1 } } }; // 隠しステージの少女
+    nia: { name: 'nia', bottom: 184, noBlink: true } }; // 隠しステージの少女（閉じ目の合成がうまくいかないので、まばたきなし）
   var img = {};
   function load(key) {
     if (img[key]) return img[key];

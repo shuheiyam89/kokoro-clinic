@@ -93,8 +93,18 @@ def cells(im, cols, rows, join=18):
     return res
 
 
+# 本物の透過PNGで届いたシート（市松消しはしない）
+ALPHA = {'nia', 'nia_blink'}
+
+
+def src_rgba(name):
+    if name in ALPHA:
+        return Image.open(os.path.join(SRC, name + '.png')).convert('RGBA')
+    return remove_checker(load(name))
+
+
 def sheet(name, cols, rows, height, prefix, labels):
-    cs = cells(remove_checker(load(name)), cols, rows)
+    cs = cells(src_rgba(name), cols, rows)
     assert len(cs) == cols * rows, (name, len(cs))
     k = height * S / max(c.height for c in cs)
     outs = {}
@@ -110,14 +120,14 @@ def sheet(name, cols, rows, height, prefix, labels):
 
 
 # 元の絵がちがう表情で描かれていたシート：{キャラ: {表情: 代わりに使う閉じ目のコマ番号}}
-BLINK_SRC = {'mii': {'surprise': 0}}   # ミィの3コマ目は「泣き」で描かれていたので、ふつうの閉じ目を使う
+BLINK_SRC = {'mii': {'surprise': 0}, 'nia': {'sad': 2}}   # ニアの閉じ目シートは ふつう・笑顔・悲しい の順   # ミィの3コマ目は「泣き」で描かれていたので、ふつうの閉じ目を使う
 # 目と口が大きく重なり、目だけをきれいに取り出せない表情はまばたきなし（js/pixel.js の noBlink と合わせる）
-SKIP_BLINK = {('gald', 'surprise')}
+SKIP_BLINK = {('gald', 'surprise'), ('nia', 'surprise')}
 
 
 def blink(name, base):
     """目を閉じた版：シートから切り出して元の絵に大きさ・位置を合わせ、両目のまわりだけ重ねる"""
-    cs = cells(remove_checker(load(name + '_blink')), 3, 1)
+    cs = cells(src_rgba(name + '_blink'), 3, 1)
     for k, face in enumerate(['normal', 'sad', 'surprise']):
         if (name, face) in SKIP_BLINK:
             REPORT.append('%s_%s_blink: 目と口の差分が重なり目だけを取り出せないため、まばたきなし' % (name, face))
@@ -232,6 +242,12 @@ if __name__ == '__main__':
         sheet('cast2', 3, 1, 178, 'cast2', ['mother_smile', 'pipi_smile', 'harumo_smile'])
         for a in ['mother', 'pipi', 'harumo']:
             os.replace(os.path.join(OUT, 'cast2_%s_smile.webp' % a), os.path.join(OUT, '%s_smile.webp' % a))
+    if want('nia'):
+        # 隠しステージの少女ニア（2026-12-01）：表情シート・閉じ目・3日目の1枚絵・エンディング
+        base = sheet('nia', 3, 2, 144, 'nia', FACES)
+        blink('nia', base)
+        for n in ['cg_nia_plate', 'end_nia']:
+            save(bg(n), n)
     if want('items'):
         sheet('items', 4, 1, 64, 'item', ['bread', 'comm', 'flower', 'drawing'])
         sheet('items2', 3, 2, 64, 'item', ['photo', 'inari', 'misanga', 'letter', 'spanner', 'musicbox'])
