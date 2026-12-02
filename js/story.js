@@ -90,7 +90,7 @@ var Story = (function () {
     out = out.concat(ep);
     if (r.ok) { g.idx++; return { lines: out, ev: r.ev, ok: true }; }
     if (g.st.phase === 'left') return { lines: out, ev: r.ev };
-    if (ep.length) { out.push(think(g, s)); return { lines: out, ev: r.ev }; } // 寄り道はミスに数えない
+    if (ep.length || (r.ev && r.ev.clue)) { out.push(think(g, s, true)); return { lines: out, ev: r.ev }; } // 寄り道でも、新しい話が聞けたらミスに数えない
     var m = miss(g, s, out);
     return m || { lines: out, ev: r.ev };
   }
@@ -99,8 +99,8 @@ var Story = (function () {
   // 推理モード（案内なし）では、助手が代わりに聞く・ヒントを出すことはしない
   function autoHint(g) { return !g.noGuide && (g.p.difficulty || 1) <= 1; }
   var THINK = [T('（なにを聞いてみよう…？）'), T('（もう少し、話を聞いてみよう）'), T('（次は、なにを聞こう…）')];
-  function think(g, s) {
-    if (s.type !== 'ask' || autoHint(g)) return L('think', s.prompt);
+  function think(g, s, gotNew) {
+    if (s.type !== 'ask' || autoHint(g)) return L('think', (gotNew && s.type === 'ask' ? T('（大事な話が聞けた。でも、まだ気になることが…）') : '') + s.prompt);
     g.thinkN = (g.thinkN || 0) + 1;
     return L('think', THINK[g.thinkN % THINK.length]);
   }
@@ -167,6 +167,20 @@ var Story = (function () {
     var t = Engine.norm(text);
     return groups.every(function (gr) { return gr.some(function (k) { return t.indexOf(Engine.norm(k)) >= 0; }); });
   }
+  // AIが書きかえた「あなた」の声かけが、プレイヤー自身の言葉をなぞっていないか
+  // （「気のせいじゃないの？」と聞いたあとに「気のせいだと言われると不安ですよね」と言ってしまう、のような食いちがいを防ぐ）
+  // 漢字かカタカナをふくむ3文字が両方に出てきたら「なぞっている」とみなし、台本どおりの言葉にもどす（迷ったら台本の言葉＝食いちがいは起きない）
+  function echoes(bridge, said) {
+    var clean = function (x) { return String(x || '').replace(/[\s、。！？!?…「」『』（）()【】・,.ー〜~]/g, ''); };
+    var a = clean(bridge), b = clean(said);
+    for (var i = 0; i + 3 <= b.length; i++) {
+      var w3 = b.substr(i, 3);
+      if (/[\u4e00-\u9fff\u30a0-\u30ff]/.test(w3) && a.indexOf(w3) >= 0) return true;
+    }
+    return false;
+  }
+  // AIの返事の言いまちがいを直す（ニアの「ハルモのハと、ニアのニア」→「ハルモと、ニア」）
+  function fixLine(t) { return String(t).replace(/ハルモの「?ハ(?:ルモ)?」?と、?ニアの「?ニア」?/g, 'ハルモと、ニア'); }
   // サーバーに送る今の状態
   // この発言のあとに来る「あなた」の決まった声かけ（AIに、聞いた言葉をふまえた言い方へ書きかえてもらう）
   function nextSay(g) {
@@ -193,7 +207,7 @@ var Story = (function () {
     var s = current(g), st = g.st, out = [], ev = { clue: null };
     if (st.phase !== 'talk' && st.phase !== 'counsel') return { lines: [], ok: false };
     st.turns++;
-    if (res.bridge && g.bridgeFor >= 0) { g.bridge = g.bridge || {}; g.bridge[g.bridgeFor] = res.bridge; }
+    if (res.bridge && g.bridgeFor >= 0 && (isSay || !echoes(res.bridge, text))) { g.bridge = g.bridge || {}; g.bridge[g.bridgeFor] = res.bridge; }
     st.trust = Math.max(0, Math.min(5, st.trust + (res.trust_change || 0)));
     var fresh = false, revealed = (res.revealed || []).slice();
     // AIが話したのに「話した」と記録し忘れたときの保険：今聞き出したい話題を、プレイヤーがはっきり聞いていれば記録する
@@ -210,7 +224,7 @@ var Story = (function () {
       if (!st.seen[id] && canReveal(g, tp)) { st.seen[id] = true; fresh = true; if (tp.clue && st.clues.indexOf(tp.clue) < 0) { st.clues.push(tp.clue); ev.clue = tp.clue; } }
     });
     // 新しい手がかりを話していないのに赤字（【】）になっていたら、ただの言葉にもどす
-    (res.lines || []).forEach(function (l) { out.push(L('p', fresh ? l.text : String(l.text).replace(/[【】]/g, ''), l.face)); });
+    (res.lines || []).forEach(function (l) { var t = fixLine(l.text); out.push(L('p', fresh ? t : t.replace(/[【】]/g, ''), l.face)); });
     out = noRepeat(g, out);
     // 怒りメーター（古いサーバーで anger_change がないときは、信頼の下がり方から決める）
     var da = typeof res.anger_change === 'number' ? res.anger_change : Math.max(0, -(res.trust_change || 0));
@@ -222,12 +236,11 @@ var Story = (function () {
     var jumped = !isSay && jumpToTruth(g, text); if (jumped) s = jumped;
     if (s.type === 'ask') ok = seenAll(g, s);
     else if (s.type === 'truth') {
-      if (res.truth !== 'correct' && keyMatch(text, g.p.truth.groups)) { res.truth = 'correct'; out = g.p.truth.success.slice(0, 1); }
+      if (res.truth !== 'correct' && keyMatch(text, g.p.truth.groups)) res.truth = 'correct';
       if (res.truth === 'correct') {
-        // 告白は台本の言葉で語るので、AIの返事は最初の「図星の一言」だけにする（同じ告白が2回にならないように）
-        out = out.slice(0, 1).map(function (l) { return L('p', String(l.text).replace(/[【】]/g, ''), l.face); });
+        // 図星の一言も告白も台本の言葉で語る（AIの一言は、どの患者でも同じ言い方になりやすいので使わない）
         ok = true; st.phase = 'counsel';
-        out = out.concat(g.p.truth.success.slice(1));
+        out = g.p.truth.success.slice();
         out.push(L('nurse', T('真実にたどりついた！ さいごに、どんな言葉で背中を押してあげる？')));
       } else if (res.truth === 'partial' && autoHint(g)) {
         out.push(L('nurse', T('（おしい！ だれが・何を・どうしたのか、もう少しくわしく言ってみよう）')));
@@ -237,7 +250,7 @@ var Story = (function () {
       if (res.counsel_ok) { ok = true; st.phase = 'done'; out = out.concat(Engine.endingLines(g.p, st)); }
     }
     if (ok) { g.idx++; return { lines: out, ev: ev, ok: true }; }
-    if (ep.length) { out.push(think(g, s)); return { lines: out, ev: ev }; }
+    if (ep.length || ev.clue) { out.push(think(g, s, true)); return { lines: out, ev: ev }; } // 寄り道でも、新しい話が聞けたらミスに数えない
     var m = miss(g, s, out);
     return m || { lines: out, ev: ev };
   }

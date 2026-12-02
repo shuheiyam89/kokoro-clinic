@@ -238,7 +238,7 @@
       [T('怒り 💢') + (st.anger || 0), -(st.anger || 0) * 100],
       [T('ヒント ') + hints + T('回'), -hints * 100]
     ];
-    if (g.noGuide) parts.push([T('案内なしボーナス'), 300]);
+    if (g.noGuide) parts.push([p.hidden ? T('隠しステージボーナス') : T('案内なしボーナス'), 300]); // 隠しステージは案内なしが決まりなので、自分で選んだ「案内なし」とは呼ばない
     var total = Math.max(0, parts.reduce(function (a, x) { return a + x[1]; }, 0));
     var rank = total >= 2700 ? 'S' : total >= 2200 ? 'A' : total >= 1700 ? 'B' : 'C';
     return { total: total, rank: rank, parts: parts, route: rt };
@@ -417,7 +417,7 @@
       T('<li><b>💭のところで、あなたが質問を入力</b>します。自分の言葉でOK！（最初の患者プルルのときだけ、何を聞けばいいかが💭に出ます）</li>') +
       T('<li>患者は何かを<b>隠しています</b>。📋カルテの記述や、話の中の言いよどみがヒントです。</li>') +
       T('<li>さいごに、隠している真実を言いあて、背中を押す言葉をかけたらクリア！</li>') +
-      T('<li>文字を打つのが大変なときは、入力欄の上の<b>候補ボタン</b>をタップ。赤い字の言葉について聞いたり、真実を言うときに言葉を足したりできます。</li><li>困ったら💡ヒント（1回目は考え方、2回目は言い方の例）。使うとスコアは少し下がります。</li><li>気になったことを自由に聞くと「エピソード」が起きて、結末が変わることも。</li><li>赤い字は大事な手がかり。</li></ol>') + metersHelp() + T('<h4>📮 感想・お問い合わせ</h4><p>') + mailLink() + '</p>');
+      T('<li>文字を打つのが大変なときは、入力欄の上の<b>候補ボタン</b>をタップ。赤い字の言葉について聞いたり、真実を言うときに言葉を足したりできます（推理モードと隠しステージでは、質問の候補は出ません）。</li><li>困ったら💡ヒント。使えるのは<b>1人の診察につき1回</b>で、使うとスコアは少し下がります（推理モードでも使えます。隠しステージにはありません）。</li><li>気になったことを自由に聞くと「エピソード」が起きて、結末が変わることも。</li><li>赤い字は大事な手がかり。</li></ol>') + metersHelp() + T('<h4>📮 感想・お問い合わせ</h4><p>') + mailLink() + '</p>');
   };
 
   // ---------- オープニング ----------
@@ -559,11 +559,11 @@
   function tutorialHtml() {
     return T('<h3>はじめての診察</h3><ol class="tut">') +
       T('<li><span class="ti">👆</span><span>会話は<b>タップ</b>で進みます。</span></li>') +
-      T('<li><span class="ti">💭</span><span>💭が出たら、聞きたいことを<b>下の入力欄</b>に書いて「送信」。<br><b>文字を打たなくても大丈夫。</b>入力欄の上の<b>候補ボタン</b>をタップするだけで、さいごまで遊べます。</span></li>') +
+      T('<li><span class="ti">💭</span><span>💭が出たら、聞きたいことを<b>下の入力欄</b>に書いて「送信」。<br><b>文字を打たなくても大丈夫。</b>入力欄の上の<b>候補ボタン</b>をタップするだけで、さいごまで遊べます（推理モードと隠しステージでは、質問の候補は出ません）。</span></li>') +
       T('<li><span class="ti">❤️</span><span>上の<b>♥信頼度</b>は、やさしい言葉で上がります。<b>💢怒り</b>が満タンになると、患者は帰ってしまいます。</span></li>') +
       T('<li><span class="ti">📋</span><span><b>赤い字</b>は大事な手がかり。📋カルテにたまります。気になる持ち物などを聞くと<b>✦エピソード</b>が起き、結末が変わります。</span></li>') +
       T('<li><span class="ti">⏱</span><span>1人の診察は<b>10分</b>まで。時間が来ると患者は帰ってしまいます（右上に残り時間。文字を入力している間は止まります）。タイトル画面の「⚙ 設定」で、時間なし・文字の速さ・案内なし（推理モード）を選べます。</span></li>') +
-      T('<li><span class="ti">💡</span><span>困ったら<b>💡ヒント</b>。使えるのは<b>1回だけ</b>です。</span></li></ol>') +
+      T('<li><span class="ti">💡</span><span>困ったら<b>💡ヒント</b>。使えるのは<b>1人の診察につき1回</b>です。</span></li></ol>') +
       T('<p class="tut-note"><b>字が小さいときは</b>、タイトル画面の「🔠 文字」か「⚙ 設定」で大きくできます。</p>');
   }
 
@@ -667,7 +667,8 @@
         var t = T('「') + w + T('」について、もう少し教えてください。');
         box.appendChild(chip(T('「') + w + T('」って？'), 'word', send(t, function () { G.usedWords[w] = true; })));
       });
-      ASK_CHIPS.filter(function (c) { return !G.usedChips[c]; }).slice(0, 2).forEach(function (c) {
+      var rec = s.example && (P.difficulty || 1) <= 1 ? s.example : '';
+      ASK_CHIPS.filter(function (c) { return !G.usedChips[c] && !(rec && rec.indexOf(c.slice(0, 2)) >= 0); }).slice(0, 2).forEach(function (c) {
         box.appendChild(chip(c, '', send(c, function () { G.usedChips[c] = true; })));
       });
     } else {
@@ -793,8 +794,9 @@
     return red ? html + '</em>' : html;
   }
   // 文を出し終えたら、必ずタップを待つ（💭の入力待ちだけはそのまま入力へ）
+  var shownAt = 0;
   function finishTyping() {
-    clearInterval(typing); typing = null; scene.talk = false;
+    clearInterval(typing); typing = null; scene.talk = false; shownAt = Date.now();
     $('d-text').innerHTML = rich(curLine.text);
     if (!queue.length && (curLine.who === 'think' || curLine.auto)) { nextLine(); return; }
     if (queue.length || onQueueEnd) $('dialog').classList.add('more');
@@ -807,6 +809,7 @@
     lastTap = now;
     if (busy || typing) BGM.sfx('tap');
     if (typing) { finishTyping(); return; }
+    if (curLine && curLine.episode && now - shownAt < 900) return; // ✦エピソードの見出しは、見えてから少しのあいだ飛ばさない
     if (busy) { $('dialog').classList.remove('more'); nextLine(); }
   };
 
@@ -876,11 +879,21 @@
       return '<div class="res-art"><img src="' + c.toDataURL('image/jpeg', 0.85) + '" alt=""></div>';
     } catch (e) { return ''; }
   }
+  // 結果画面のひとことの後半（患者ごと。どの患者でも同じ言葉にならないように）
+  var WARM = {
+    pururu: T('もう、モチのことをひとりで抱えなくていいんですね。'),
+    lumie: T('トマスさんとの今の時間を、大切にできそうですね。'),
+    gald: T('リノくんとのお祭りは、きっと忘れられない夜になりますね。'),
+    konoha: T('家族に、本当の自分で会いに行けそうですね。'),
+    mii: T('ピピに、ごめんねを言いに行けそうですね。'),
+    noa: T('さみしいと言えた歌声は、きっと博士にも届いています。'),
+    nia3: T('13時の時計は、もう止まりません。')
+  };
   // 結果画面のはじめに出す、温かいひとこと（点数のかわりに）
   function warmWords() {
     var r = Engine.route(P, ST), n = P.name;
     var a = ST.trust >= 5 ? n + T('の心に、まっすぐ寄り添えました。') : ST.trust >= 3 ? n + T('の気持ちに、やさしく寄り添えました。') : n + T('の話に、さいごまで耳をかたむけました。');
-    var b = r.found >= r.total && r.total ? T('たくさんの思い出を聞かせてもらえましたね。') : r.found ? T('大切な思い出も、ひとつ聞かせてもらえました。') : T('また話したくなったら、いつでもここへ。');
+    var b = WARM[P.id] || (r.found >= r.total && r.total ? T('たくさんの思い出を聞かせてもらえましたね。') : r.found ? T('大切な思い出も、ひとつ聞かせてもらえました。') : T('また話したくなったら、いつでもここへ。'));
     return a + (LANG === 'en' ? ' ' : '') + b;
   }
   function routeHtml() {
@@ -902,7 +915,8 @@
     save.cleared[P.id] = true;
     var rk = { normal: 1, good: 2, best: 3 }[Engine.route(P, ST).key];
     save.stars[P.id] = Math.max(save.stars[P.id] || 0, rk); store();
-    var total = P.topics.filter(function (t) { return t.clue; }).length;
+    // 手がかりの総数。隠しステージは前の日から引きついだ分も数えるので、3日分を合わせる
+    var total = (P.hidden ? HID : [P]).reduce(function (n, q) { return n + q.topics.filter(function (t) { return t.clue; }).length; }, 0);
     var sc = scoreOf(P, ST, G), isBest = record(P, sc), pp = P;
     var scoreHtml = T('<details class="score-wrap"><summary>📊 スコアを見る') + (isBest ? T('（自己ベスト！）') : '') + '</summary><div class="score"><span class="rank r' + sc.rank + '">' + sc.rank + '</span><b>' + sc.total + T('</b> 点') + (isBest ? T(' <em>自己ベスト！</em>') : '') +
       '<table>' + sc.parts.map(function (x) { return '<tr><td>' + esc(x[0]) + '</td><td>' + (x[1] >= 0 ? '+' : '') + x[1] + '</td></tr>'; }).join('') + T('</table><p class="score-clues">集めた手がかり：') + ST.clues.length + ' / ' + total + '</p></div></details>';
