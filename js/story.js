@@ -219,12 +219,13 @@ var Story = (function () {
     if (!isSay) g.p.topics.forEach(function (tp) {
       if (tp.episode && !st.seen[tp.id] && revealed.indexOf(tp.id) < 0 && keyMatch(text, tp.keys) && canReveal(g, tp)) revealed.push(tp.id);
     });
+    var freshIds = [];
     revealed.forEach(function (id) {
       var tp = topicById(g, id);
-      if (!st.seen[id] && canReveal(g, tp)) { st.seen[id] = true; fresh = true; if (tp.clue && st.clues.indexOf(tp.clue) < 0) { st.clues.push(tp.clue); ev.clue = tp.clue; } }
+      if (!st.seen[id] && canReveal(g, tp)) { st.seen[id] = true; fresh = true; freshIds.push(id); if (tp.clue && st.clues.indexOf(tp.clue) < 0) { st.clues.push(tp.clue); ev.clue = tp.clue; } }
     });
     // 新しい手がかりを話していないのに赤字（【】）になっていたら、ただの言葉にもどす
-    (res.lines || []).forEach(function (l) { var t = fixLine(l.text); out.push(L('p', fresh ? t : t.replace(/[【】]/g, ''), l.face)); });
+    (noSpoil(g, s, text, res.lines || [], freshIds)).forEach(function (l) { var t = fixLine(l.text); out.push(L('p', fresh ? t : t.replace(/[【】]/g, ''), l.face)); });
     out = noRepeat(g, out);
     // 怒りメーター（古いサーバーで anger_change がないときは、信頼の下がり方から決める）
     var da = typeof res.anger_change === 'number' ? res.anger_change : Math.max(0, -(res.trust_change || 0));
@@ -253,6 +254,23 @@ var Story = (function () {
     if (ep.length || ev.clue) { out.push(think(g, s, true)); return { lines: out, ev: ev }; } // 寄り道でも、新しい話が聞けたらミスに数えない
     var m = miss(g, s, out);
     return m || { lines: out, ev: ev };
+  }
+  // 真相の段階の前に、AIが真相（ナースが当てさせたい答え）を先に話してしまったら、台本の言葉にもどす
+  // （サーバーの話題データが古いときなどの保険。プレイヤー自身が真相を言ったときは、そのまま）
+  function noSpoil(g, s, said, lines, freshIds) {
+    var tr = g.p.truth;
+    if (!tr || !tr.groups || !s || s.type === 'truth' || s.type === 'counsel' || keyMatch(said, tr.groups)) return lines;
+    var bad = function (l) { return keyMatch(String(l.text || '').replace(/[【】]/g, ''), tr.groups); };
+    if (!lines.some(bad)) return lines;
+    var out = [];
+    freshIds.forEach(function (id) {
+      var tp = topicById(g, id);
+      if (tp && tp.reply) tp.reply.forEach(function (x) { out.push({ text: x, face: tp.face || 'normal' }); });
+    });
+    if (out.some(bad)) out = [];
+    if (!out.length) out = lines.filter(function (l) { return !bad(l); });
+    if (!out.length) out = [{ text: (g.p.locked && g.p.locked[0]) || '……', face: 'sad' }];
+    return out;
   }
   // AIが使えないときの say（キーワードの返事）
   function localSay(g) {

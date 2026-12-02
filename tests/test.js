@@ -125,5 +125,16 @@ P.filter(function (p) { return !p.hidden; }).forEach(function (p) {
   console.log((ok2 ? 'OK  ' : 'NG  ') + '隠しステージは信頼を自動で補わない（信頼' + g.st.trust + '）');
   if (!ok2) fails++;
 })();
+// AIが真相の段階の前に真相を話してしまっても、台本の言葉にもどる（ネタバレ防止）
+(function () {
+  var pp = P[0], gg = S.start(pp); gg.st.phase = 'talk'; gg.st.trust = 5;
+  ['hello', 'symptom', 'since', 'food', 'night', 'where', 'friend'].forEach(function (id) { gg.st.seen[id] = true; });
+  gg.flow.some(function (f, i) { if (f.type === 'ask' && f.expect && f.expect.indexOf('moti') >= 0) { gg.idx = i; return true; } });
+  var rr = S.applyAI(gg, 'モチは何の病気なの？', { lines: [{ text: '…【ぼくのゼリーを少し分けてあげる】と、モチは元気になるんです。', face: 'cry' }], revealed: ['moti'], trust_change: 0 }, false);
+  var txt = rr.lines.map(function (l) { return l.text; }).join('');
+  var ok = txt.indexOf('ゼリーを少し分けて') < 0 && txt.indexOf('ひからび病') >= 0;
+  console.log((ok ? 'OK  ' : 'NG  ') + 'AIの先走ったネタバレを台本の言葉にもどす');
+  if (!ok) fails++;
+})();
 console.log(fails ? fails + '件失敗' : 'すべて成功');
 process.exit(fails ? 1 : 0);
