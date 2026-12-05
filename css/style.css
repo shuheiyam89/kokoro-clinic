@@ -192,6 +192,9 @@ body.bigtext .mode-note { font-size: 14px; margin-top: 5px; }
 /* ---- 台本進行・BGM・オープニング ---- */
 .title-links { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
 .title-links .btn { margin: 0; padding: 8px 10px; font-size: 15px; }
+.tester-banner { display: block; margin: 10px auto 0; max-width: 320px; padding: 8px 12px; border-radius: 10px; background: #fff3d6; border: 2px solid #e8b04a; color: #7a4a12; font-size: 14px; font-weight: 700; text-decoration: none; }
+.tester-banner[hidden] { display: none; }
+body.bigtext .tester-banner { font-size: 16px; }
 .music-btn.off { opacity: .45; text-decoration: line-through; }
 .bar .icon.small { font-size: 16px; }
 .tool.small { flex: 0 0 48px; }

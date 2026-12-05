@@ -16,7 +16,7 @@
 <script>
 // 古い版がブラウザに残っていたら、最新版を読み直す
 (function () {
-  var V = '71'; window.V = V;
+  var V = '72'; window.V = V;
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (v) {
     v = v.trim();
     if (v && v !== V && sessionStorage.getItem('kokoro_reload') !== v) {
@@ -28,7 +28,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=71">
+<link rel="stylesheet" href="css/style.css?v=72">
 </head>
 <body>
 <div id="app">
@@ -38,7 +38,7 @@
     <div class="title-art"><canvas id="cv-title"></canvas></div>
     <div class="title-box">
       <p class="title-sub">宇宙ステーションの</p>
-      <h1><img class="logo" src="img/logo.png?v=71" alt="こころ診療所 ～ささやきカルテ～"></h1>
+      <h1><img class="logo" src="img/logo.png?v=72" alt="こころ診療所 ～ささやきカルテ～"></h1>
       <button class="btn big" id="btn-start">ふつうモードではじめる</button>
       <button class="btn big reason" id="btn-start-reason">🔍 推理モードではじめる</button>
       <p class="mode-note">推理モード：案内と質問の候補なし。自分の言葉だけで解くと、クリア時に+300点</p>
@@ -52,6 +52,7 @@
         <button class="btn ghost" id="btn-settings">⚙ 設定</button>
         <button class="btn ghost" id="btn-lang">🌐 English</button>
       </div>
+      <a class="tester-banner" id="tester-banner" href="lp/" target="_blank" rel="noopener" hidden>📱 Android版のテスター募集中！</a>
     </div>
   </section>
 
@@ -112,18 +113,25 @@
       <button class="btn" id="modal-close">とじる</button></div></div>
 
 </div>
-<script src="js/i18n.js?v=71"></script>
-<script src="js/i18n-en.js?v=71"></script>
-<script src="js/data-patients.js?v=71"></script>
-<script src="js/data-flow.js?v=71"></script><script src="js/data-stage2.js?v=71"></script><script src="js/data-hidden.js?v=71"></script>
-<script src="js/data-en.js?v=71"></script>
+<script src="js/i18n.js?v=72"></script>
+<script src="js/i18n-en.js?v=72"></script>
+<script src="js/data-patients.js?v=72"></script>
+<script src="js/data-flow.js?v=72"></script><script src="js/data-stage2.js?v=72"></script><script src="js/data-hidden.js?v=72"></script>
+<script src="js/data-en.js?v=72"></script>
 <script>I18N.applyData();</script>
-<script src="js/engine.js?v=71"></script>
-<script src="js/story.js?v=71"></script>
-<script src="js/ai.js?v=71"></script>
-<script src="js/audio.js?v=71"></script>
-<script src="js/pixel.js?v=71"></script>
-<script src="js/paywall.js?v=71"></script>
-<script src="js/ui.js?v=71"></script>
+<script src="js/engine.js?v=72"></script>
+<script src="js/story.js?v=72"></script>
+<script src="js/ai.js?v=72"></script>
+<script src="js/audio.js?v=72"></script>
+<script src="js/pixel.js?v=72"></script>
+<script src="js/paywall.js?v=72"></script>
+<script src="js/ui.js?v=72"></script>
+<script>
+// Web 版だけに Android テスター募集の案内を出す（Play 版＝課金ゲート有効のビルドでは出さない）
+(function () {
+  var b = document.getElementById('tester-banner');
+  if (b && !(window.KOKORO_PAYWALL && window.KOKORO_PAYWALL.enabled) && !window.Capacitor) b.hidden = false;
+})();
+</script>
 </body>
 </html>
